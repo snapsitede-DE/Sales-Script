@@ -1,0 +1,886 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cold Call Setting-Skript // SnapSite NEPQ Protocol</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=JetBrains+Mono:wght@400;500&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+:root{
+--bg:#08070a;--bg-sheet:#0d0c10;--bg-card:#121118;--bg-elevated:#1a1824;--bg-hover:#221f30;
+--line:rgba(212,186,128,0.14);--line-strong:rgba(212,186,128,0.28);
+--gold:#d4ba80;--gold-soft:#ead9b3;--gold-dim:#a08c5c;
+--blue:#8ea7ff;--blue-soft:#b4c4ff;--green:#6ec89b;--red:#d07070;--orange:#e0a050;--cyan:#70c8d0;
+--text:#e8e2d6;--text-2:#c4b9a6;--text-3:#8a7e6c;--text-4:#5c5346;
+--sans:'Outfit',system-ui,sans-serif;--mono:'JetBrains Mono','Fira Code',monospace;--display:'Bebas Neue',system-ui,sans-serif;
+--radius:4px;--shadow:0 20px 60px rgba(0,0,0,0.5),0 0 1px rgba(212,186,128,0.1);
+--sidebar-w:260px;--topbar-h:52px;--progress-h:2px;
+}
+html{scroll-behavior:smooth;scrollbar-width:thin;scrollbar-color:var(--gold-dim) var(--bg)}
+body{font-family:var(--sans);color:var(--text);background:var(--bg);line-height:1.75;font-weight:400;overflow-x:hidden;font-size:15px}
+body::before{content:'';position:fixed;inset:0;z-index:9999;pointer-events:none;opacity:.04;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");background-size:128px 128px}
+
+/* Progress bar */
+#progress{position:fixed;top:0;left:0;height:var(--progress-h);background:var(--gold);z-index:10002;width:0;transition:width .15s}
+
+/* Topbar */
+.topbar{position:fixed;top:var(--progress-h);left:var(--sidebar-w);right:0;height:var(--topbar-h);background:rgba(8,7,10,0.92);backdrop-filter:blur(12px);border-bottom:1px solid var(--line);display:flex;align-items:center;padding:0 32px;z-index:10001;gap:16px}
+.topbar-title{font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:2px;color:var(--gold-dim)}
+.topbar .phase-jump{margin-left:auto;display:flex;gap:4px}
+.topbar .phase-jump button{background:var(--bg-card);border:1px solid var(--line);border-radius:var(--radius);padding:4px 10px;color:var(--text-3);font-family:var(--mono);font-size:10px;cursor:pointer;transition:.2s}
+.topbar .phase-jump button:hover{border-color:var(--gold-dim);color:var(--gold)}
+
+/* Sidebar */
+.sidebar{position:fixed;top:0;left:0;width:var(--sidebar-w);height:100vh;background:var(--bg-sheet);border-right:1px solid var(--line);z-index:10001;display:flex;flex-direction:column;overflow-y:auto;scrollbar-width:none}
+.sidebar::-webkit-scrollbar{display:none}
+.sidebar-header{padding:20px;border-bottom:1px solid var(--line)}
+.sidebar-brand{font-family:var(--display);font-size:22px;letter-spacing:3px;color:var(--gold)}
+.sidebar-sub{font-family:var(--mono);font-size:9px;text-transform:uppercase;letter-spacing:2px;color:var(--text-4);margin-top:4px}
+.sidebar-nav{padding:12px 0;flex:1}
+.sidebar-nav a{display:flex;align-items:center;gap:10px;padding:8px 20px;color:var(--text-3);text-decoration:none;font-size:13px;font-weight:500;transition:.2s;border-left:2px solid transparent}
+.sidebar-nav a:hover{color:var(--text);background:var(--bg-hover);border-left-color:var(--gold-dim)}
+.sidebar-nav a.active{color:var(--gold);border-left-color:var(--gold);background:rgba(212,186,128,0.06)}
+.sidebar-nav a .num{font-family:var(--mono);font-size:10px;color:var(--text-4);min-width:20px}
+.sidebar-nav .divider{height:1px;background:var(--line);margin:8px 20px}
+
+/* Main content */
+.main{margin-left:var(--sidebar-w);padding-top:calc(var(--topbar-h) + var(--progress-h));min-height:100vh}
+.content{max-width:820px;margin:0 auto;padding:48px 40px 120px}
+
+/* Typography */
+h1{font-family:var(--display);font-size:56px;letter-spacing:4px;color:var(--gold);line-height:1.1;margin-bottom:8px}
+.subtitle{font-size:16px;color:var(--text-2);margin-bottom:48px;max-width:600px;line-height:1.7}
+h2{font-family:var(--display);font-size:36px;letter-spacing:3px;color:var(--gold-soft);margin-top:80px;margin-bottom:24px;padding-top:24px;border-top:1px solid var(--line)}
+h3{font-size:20px;font-weight:600;color:var(--text);margin-top:40px;margin-bottom:16px}
+h4{font-size:16px;font-weight:600;color:var(--gold);margin-top:28px;margin-bottom:12px}
+p{margin-bottom:16px;color:var(--text-2)}
+strong{color:var(--text);font-weight:600}
+
+/* Speakable quotes - the key visual element */
+.speak{position:relative;background:var(--bg-card);border:1px solid var(--line);border-left:3px solid var(--gold);border-radius:var(--radius);padding:16px 20px 16px 24px;margin:16px 0;font-size:15px;color:var(--text);line-height:1.7}
+.speak::before{content:'SAG:';position:absolute;top:-8px;left:16px;font-family:var(--mono);font-size:9px;letter-spacing:2px;color:var(--gold-dim);background:var(--bg-card);padding:0 6px}
+.speak.bad{border-left-color:var(--red);background:rgba(208,112,112,0.06)}
+.speak.bad::before{content:'NICHT:';color:var(--red)}
+
+/* Stage directions */
+.stage{font-style:italic;color:var(--text-3);margin:8px 0;font-size:14px}
+
+/* CAPS warnings */
+.caps-warn{font-weight:700;color:var(--orange);text-transform:uppercase;letter-spacing:1px}
+.caps-red{font-weight:700;color:var(--red);text-transform:uppercase;letter-spacing:1px}
+
+/* Cards */
+.card{background:var(--bg-card);border:1px solid var(--line);border-radius:var(--radius);padding:24px;margin:20px 0}
+.card-label{font-family:var(--mono);font-size:10px;text-transform:uppercase;letter-spacing:2px;color:var(--gold-dim);margin-bottom:12px}
+.card.einwand{border-left:3px solid var(--orange)}
+.card.phase{border-left:3px solid var(--blue)}
+.card.branche{border-left:3px solid var(--green)}
+.card.beispiel{border-left:3px solid var(--cyan)}
+.card.meta{border-left:3px solid var(--gold);background:rgba(212,186,128,0.04)}
+
+/* Tone indicators */
+.tone{display:inline-block;font-family:var(--mono);font-size:10px;text-transform:uppercase;letter-spacing:1.5px;padding:3px 8px;border-radius:2px;margin-bottom:8px}
+.tone.verwirrt{background:rgba(142,167,255,0.12);color:var(--blue)}
+.tone.neugier{background:rgba(110,200,155,0.12);color:var(--green)}
+.tone.empathie{background:rgba(212,186,128,0.12);color:var(--gold)}
+.tone.begeistert{background:rgba(224,160,80,0.12);color:var(--orange)}
+.tone.beiläufig{background:rgba(112,200,208,0.12);color:var(--cyan)}
+
+/* Tables */
+table{width:100%;border-collapse:collapse;margin:16px 0;font-size:14px}
+th{font-family:var(--mono);font-size:10px;text-transform:uppercase;letter-spacing:1.5px;color:var(--gold-dim);text-align:left;padding:10px 14px;border-bottom:1px solid var(--line-strong);background:var(--bg-card)}
+td{padding:10px 14px;border-bottom:1px solid var(--line);color:var(--text-2)}
+tr:hover td{background:var(--bg-hover)}
+
+/* Lists */
+ul,ol{margin:12px 0 16px 24px;color:var(--text-2)}
+li{margin-bottom:6px}
+li strong{color:var(--text)}
+
+/* Psychology notes */
+.psych{font-size:13px;color:var(--text-3);padding:12px 16px;background:var(--bg-elevated);border-radius:var(--radius);margin:12px 0;border:1px solid var(--line)}
+.psych .ref{color:var(--gold-dim);font-weight:500}
+
+/* Dialog */
+.dialog{margin:20px 0}
+.dialog .line{display:flex;gap:12px;margin-bottom:4px;padding:6px 0}
+.dialog .speaker{font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:1px;min-width:44px;padding-top:2px;flex-shrink:0}
+.dialog .speaker.du{color:var(--gold)}
+.dialog .speaker.lead{color:var(--blue)}
+.dialog .text{color:var(--text-2);line-height:1.7}
+.dialog .text em{color:var(--text-3);font-style:italic}
+
+/* Cheat sheet */
+.cheat{background:var(--bg-card);border:2px solid var(--gold-dim);border-radius:var(--radius);padding:28px;margin:24px 0}
+.cheat-title{font-family:var(--display);font-size:24px;letter-spacing:2px;color:var(--gold);margin-bottom:16px}
+
+/* Steps */
+.step{display:flex;gap:16px;margin:20px 0}
+.step-num{font-family:var(--display);font-size:32px;color:var(--gold-dim);line-height:1;min-width:36px}
+.step-body{flex:1}
+
+/* Rule */
+.rule{display:flex;gap:16px;margin:16px 0;padding:16px;background:var(--bg-card);border-radius:var(--radius);border:1px solid var(--line)}
+.rule-num{font-family:var(--display);font-size:28px;color:var(--gold);min-width:28px}
+.rule-text{color:var(--text-2);flex:1}
+.rule-text strong{color:var(--text)}
+
+/* KPI bar */
+.kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:20px 0}
+.kpi{background:var(--bg-card);border:1px solid var(--line);border-radius:var(--radius);padding:16px;text-align:center}
+.kpi-val{font-family:var(--display);font-size:28px;color:var(--gold);letter-spacing:1px}
+.kpi-label{font-family:var(--mono);font-size:9px;text-transform:uppercase;letter-spacing:1.5px;color:var(--text-3);margin-top:4px}
+
+/* Responsive */
+@media(max-width:900px){
+.sidebar{display:none}
+.topbar{left:0}
+.main{margin-left:0}
+.content{padding:32px 20px 80px}
+h1{font-size:36px}
+h2{font-size:28px}
+.kpi-grid{grid-template-columns:repeat(2,1fr)}
+}
+@media print{
+.sidebar,.topbar,#progress{display:none!important}
+.main{margin-left:0!important}
+body{background:#fff;color:#111}
+.content{max-width:100%}
+.card,.speak,.psych{break-inside:avoid}
+h2{break-before:page}
+}
+</style>
+</head>
+<body>
+
+<div id="progress"></div>
+
+<aside class="sidebar">
+<div class="sidebar-header">
+<div class="sidebar-brand">SETTING SKRIPT</div>
+<div class="sidebar-sub">SnapSite // NEPQ Protocol</div>
+</div>
+<nav class="sidebar-nav">
+<a href="#mindset"><span class="num">01</span> Mindset</a>
+<a href="#tonalität"><span class="num">02</span> Tonalität</a>
+<a href="#phasen"><span class="num">03</span> Die 5 Phasen</a>
+<a href="#gatekeeper"><span class="num">04</span> Gatekeeper</a>
+<a href="#voicemail"><span class="num">05</span> Voicemail</a>
+<div class="divider"></div>
+<a href="#einwände"><span class="num">06</span> Einwände (NEPQ)</a>
+<div class="divider"></div>
+<a href="#branchen"><span class="num">07</span> Branchen-Skripte</a>
+<a href="#wasWenn"><span class="num">08</span> Was wenn...</a>
+<a href="#handoff"><span class="num">09</span> Handoff an Kevin</a>
+<a href="#beispiele"><span class="num">10</span> Beispiel-Calls</a>
+<a href="#cheatsheet"><span class="num">11</span> Cheat Sheet</a>
+<div class="divider"></div>
+<a href="#regeln">10 Goldene Regeln</a>
+</nav>
+</aside>
+
+<div class="topbar">
+<div class="topbar-title">Cold Call Setting // NEPQ Protocol</div>
+<div class="phase-jump">
+<button onclick="location.href='#phasen'">Phasen</button>
+<button onclick="location.href='#einwände'">Einwände</button>
+<button onclick="location.href='#cheatsheet'">Cheat Sheet</button>
+</div>
+</div>
+
+<div class="main">
+<div class="content">
+
+<!-- HEADER -->
+<h1>COLD CALL SETTING-SKRIPT</h1>
+<p class="subtitle">Das komplette Telefonskript für das Setzen von Terminen bei Kaltakquise. Basiert auf NEPQ (Neuro-Emotional Persuasion Questioning, Jeremy Miner), Straight Line Selling (Belfort), Cialdini (Influence) und der Hormozi Value Equation. Alle Formulierungen sind aussprechbar und für deutschsprachige Telefonate optimiert.</p>
+
+<div class="card meta">
+<p style="margin:0;color:var(--gold)"><strong>Dieses Skript ist KEIN Closing-Skript.</strong></p>
+<p style="margin:8px 0 0;color:var(--text-2)">Das Closing passiert im separaten Call durch Kevin. Das Setting-Skript hat genau ein Ziel: Einen festen Termin für den Closing-Call buchen. Wer im Setting-Call anfängt zu verkaufen, hat schon verloren.</p>
+</div>
+
+<!-- 1. MINDSET -->
+<h2 id="mindset">01 // MINDSET UND VORBEREITUNG</h2>
+
+<h3>Bevor du den Hörer abhebst</h3>
+<p>Du bist nicht hier, um zu verkaufen. Du bist hier, um herauszufinden, ob du jemandem helfen kannst. Wenn ja, bietest du ein kurzes Gespräch an. Wenn nein, legst du höflich auf und rufst den nächsten an. Kein Drama, kein Ego, kein Druck.</p>
+
+<h4>Die drei Überzeugungen die du haben musst</h4>
+<ol>
+<li><strong>Was wir anbieten, spart Unternehmen nachweislich Zeit und Geld.</strong> Das ist kein Glaube, das ist Fakt. Wir bauen massgeschneiderte KI-Prozesse die manuelle Arbeit eliminieren, keine Spielereien die niemand nutzt.</li>
+<li><strong>Der Mensch am anderen Ende verliert jeden Tag Stunden,</strong> weil er Termine, Anfragen und Follow-ups manuell abarbeitet. Du störst ihn nicht. Du machst ihn auf etwas aufmerksam, das ihn Zeit und Umsatz kostet.</li>
+<li><strong>Ablehnung ist keine persönliche Zurückweisung.</strong> Es ist ein Mensch, der gerade etwas anderes im Kopf hat. Nächster Anruf. 20 Sekunden.</li>
+</ol>
+
+<h4>Vor jeder Sitzung (5 Minuten)</h4>
+<ul>
+<li>Lead-Liste vorbereitet? Branchen, Namen, kurze Notiz zu jedem Lead (woher, vermuteter Prozess-Engpass)</li>
+<li>Wasser, Stift, Notizblock, Headset. Kein Handy in der Hand, kein Lautsprecher.</li>
+<li>Laut sprechen, Stimme aufwärmen. Drei Sätze laut vorlesen. Klingt lächerlich, macht einen Unterschied.</li>
+<li>Erste 10 Calls sind Aufwärm-Calls. Erwarte nichts davon. Die besten Calls kommen nach der ersten Stunde.</li>
+</ul>
+
+<h4>Auswertung während der Sitzung</h4>
+<p>Für jeden Call notierst du:</p>
+<ul>
+<li>Name + Firma</li>
+<li>Ergebnis: Termin gesetzt / Rückruf vereinbart / Voicemail / Kein Interesse / Aufgelegt</li>
+<li>Wenn Termin: Tag, Uhrzeit, E-Mail, Pain-Punkt</li>
+<li>Wenn Rückruf: Wann genau</li>
+</ul>
+
+<!-- 2. TONALITAET -->
+<h2 id="tonalität">02 // TONALITAET (DIE WICHTIGSTE WAFFE)</h2>
+
+<p>Tonalität entscheidet über 70% des Ergebnisses. Du kannst die perfekten Worte sagen und trotzdem aufgelegt werden, weil du klingst wie ein Verkäufer. Du kannst das Skript vergessen und trotzdem einen Termin setzen, weil du klingst wie ein Mensch.</p>
+
+<h3>Die 5 Töne die du beherrschen musst</h3>
+
+<div class="card">
+<span class="tone verwirrt">Ton 1: Verwirrung</span> <strong>Für den Opener</strong>
+<p>Du klingst, als hättest du gerade ein Dokument in der Hand und wüsstest selbst nicht genau, ob du hier richtig bist. Die Stimme geht am Ende leicht nach oben, wie bei einer echten Frage. Nicht gespielt unsicher, sondern ehrlich suchend.</p>
+<p class="psych"><span class="ref">(Miner)</span> Confused Tonality ist der stärkste Pattern Interrupt. Das Gehirn des Gegenüber erwartet einen Pitch und bekommt stattdessen eine echte Frage. Die Abwehrhaltung kollabiert.</p>
+</div>
+
+<div class="card">
+<span class="tone neugier">Ton 2: Neugier</span> <strong>Für die Discovery</strong>
+<p>Du fragst Fragen, als würdest du wirklich nicht wissen, was die Antwort ist. Weil du es tatsächlich nicht weisst. Nicht rhetorisch, nicht führend, sondern echt neugierig. Die Stimme ist ruhig, ein bisschen leiser als normal, und du lässt Pausen nach der Frage. Lange Pausen. 3-5 Sekunden Stille nach jeder Frage.</p>
+</div>
+
+<div class="card">
+<span class="tone empathie">Ton 3: Empathie</span> <strong>Für die Einwandbehandlung</strong>
+<p>Wenn jemand sagt "Kein Interesse", reagierst du nicht defensiv. Du reagierst so, als hätte jemand dir gerade erzählt, dass er heute einen schlechten Tag hat. Verständnisvoll, ruhig, keine Spur von Enttäuschung. "Ja, verstehe ich total" muss sich anfühlen wie "Ja, verstehe ich total", nicht wie "Aber lass mich dir trotzdem was verkaufen."</p>
+</div>
+
+<div class="card">
+<span class="tone begeistert">Ton 4: Begeisterung (gedämpft)</span> <strong>Für den Hook</strong>
+<p>Wenn du erzählst, was ihr für andere Unternehmen gemacht habt, darf da eine kleine Begeisterung mitschwingen. Aber gedämpft. Nicht wie ein Teleshopping-Moderator. Eher wie jemand, der einem Freund von einer Entdeckung erzählt.</p>
+</div>
+
+<div class="card">
+<span class="tone beiläufig">Ton 5: Beiläufigkeit</span> <strong>Für den Termin-Close</strong>
+<p>Der Termin wird beiläufig vorgeschlagen, als wäre es die natürlichste Sache der Welt. Keine Anspannung, kein "Jetzt muss er Ja sagen." Eher wie: "Ah ja, wir können Dienstag oder Mittwoch kurz telefonieren, was passt besser?"</p>
+</div>
+
+<h3>Die 3 tödlichen Fehler</h3>
+
+<div class="card" style="border-left-color:var(--red)">
+<p><span class="caps-red">Fehler 1: Zu schnell reden.</span> Cold Caller reden im Durchschnitt 30% schneller als in normalen Gesprächen. Das signalisiert dem Gegenüber: "Ich muss schnell reden, bevor er auflegt." Lösung: Bewusst 20% langsamer sprechen als du denkst.</p>
+</div>
+<div class="card" style="border-left-color:var(--red)">
+<p><span class="caps-red">Fehler 2: Zu enthusiastisch sein.</span> "Hey, super dass ich dich erreiche! Ich hab was MEGA Spannendes für dich!" Das schreit "VERKAEUFER" in jeder Silbe. Im Setting bist du neugierig, suchend, und ein kleines bisschen unsicher.</p>
+</div>
+<div class="card" style="border-left-color:var(--red)">
+<p><span class="caps-red">Fehler 3: Sofort verkaufen nach dem Opener.</span> Der Gegenüber sagt "Ja, was gibt es?" und du legst los mit "Also wir bauen KI-Systeme die..." STOPP. Zurück auf Fragen.</p>
+</div>
+
+<!-- 3. DIE 5 PHASEN -->
+<h2 id="phasen">03 // DIE 5 PHASEN DES SETTING-CALLS</h2>
+
+<table>
+<tr><th>Phase</th><th>Ziel</th><th>Dauer</th><th>Dein Ton</th></tr>
+<tr><td><strong>1. Opener</strong></td><td>Abwehr brechen, Neugier erzeugen</td><td>10-20 Sek</td><td><span class="tone verwirrt">Verwirrt</span></td></tr>
+<tr><td><strong>2. Erlaubnis</strong></td><td>Recht verdienen weiterzureden</td><td>10-15 Sek</td><td><span class="tone beiläufig">Respektvoll</span></td></tr>
+<tr><td><strong>3. Discovery</strong></td><td>Einen Pain-Punkt aufdecken</td><td>30-60 Sek</td><td><span class="tone neugier">Neugierig</span></td></tr>
+<tr><td><strong>4. Hook</strong></td><td>Neugier wecken, nicht verkaufen</td><td>20-40 Sek</td><td><span class="tone begeistert">Begeistert</span></td></tr>
+<tr><td><strong>5. Termin</strong></td><td>Festen Termin vereinbaren</td><td>30-60 Sek</td><td><span class="tone beiläufig">Beiläufig</span></td></tr>
+</table>
+<p>Gesamtdauer eines erfolgreichen Setting-Calls: <strong>2-4 Minuten.</strong> Nicht länger. Wer länger als 5 Minuten im Setting-Call ist, verkauft wahrscheinlich schon.</p>
+
+<!-- Phase 1 -->
+<div class="card phase">
+<div class="card-label">Phase 1</div>
+<h3 style="margin-top:0">Der Opener (10-20 Sekunden)</h3>
+<p>Du hast exakt 4 Sekunden, bevor das Gehirn des Gegenüber entscheidet: Zuhören oder Abwimmeln. <span class="psych" style="display:inline;padding:2px 8px;margin:0"><span class="ref">(Belfort)</span> Die ersten 4 Sekunden bestimmen den gesamten Call</span></p>
+
+<h4 style="color:var(--red)">DAS SOLLST DU NICHT TUN:</h4>
+<div class="speak bad">"Guten Tag, mein Name ist Max, ich rufe an von SnapSite, wir bauen massgeschneiderte KI-Automatisierungen für Unternehmen und ich wollte fragen ob Sie aktuell zufrieden sind mit Ihren internen Prozessen."</div>
+<p>Jedes einzelne Element dieses Openers schreit "VERKAEUFER". Der Name, die Firma, die Beschreibung, die Frage. Alles telegraphiert: Ich will dir was verkaufen.</p>
+
+<h4 style="color:var(--green)">DAS SOLLST DU TUN:</h4>
+<p>Komplett das Gegenteil. Du klingst wie jemand, der selbst nicht ganz sicher ist, ob er hier richtig ist.</p>
+
+<h4>Opener A: Der Verwirrte (Primär-Opener, 80% der Calls)</h4>
+<div class="speak">"Hallo... hallo! Spreche ich hier mit [Vorname]?"</div>
+<p class="stage">Warte auf Antwort. Wichtig: Wirklich warten. Nicht weiterreden.</p>
+<p><strong>Wenn Ja:</strong></p>
+<div class="speak">"Ah super, gut dass ich Sie direkt erreiche. Also, ich hab hier gerade was vor mir liegen, und ich muss ganz ehrlich sagen, ich bin mir nicht sicher ob ich damit bei Ihnen richtig bin. Vielleicht können Sie mir kurz helfen. Sind Sie bei [Firmenname] die Person, die sich um die... sagen wir mal internen Abläufe kümmert? Also wie Anfragen reinkommen, wie Termine gebucht werden, wie Kunden betreut werden, diese Richtung?"</div>
+
+<div class="psych">
+<strong>Warum das funktioniert:</strong><br>
+<span class="ref">(1)</span> Du fragst um Hilfe. Das aktiviert den Helfer-Instinkt.<br>
+<span class="ref">(2)</span> "Ich hab hier was vor mir liegen" erzeugt Neugier. <span class="ref">(Löwenstein: Information Gap Theory)</span><br>
+<span class="ref">(3)</span> "Ich bin mir nicht sicher ob ich richtig bin" = Pattern Interrupt. Jeder Verkäufer ist sich sicher.<br>
+<span class="ref">(4)</span> "Können Sie mir kurz helfen" erzeugt ein Micro-Commitment. <span class="ref">(Cialdini: Commitment & Consistency)</span><br>
+<span class="ref">(5)</span> "sagen wir mal" und "diese Richtung" signalisieren Authentizität. Verkäufer suchen nie nach Worten.
+</div>
+
+<h4>Opener B: Der Empfohlene (für Leads aus Lead Machine)</h4>
+<div class="speak">"Hallo, spreche ich mit [Vorname]?"</div>
+<p class="stage">Warte.</p>
+<div class="speak">"Gut. Hören Sie, Ihr Unternehmen ist mir empfohlen worden... beziehungsweise, Ihr Name ist bei einer Recherche aufgetaucht die wir gerade machen. Jetzt weiss ich gar nicht ob das für Sie überhaupt relevant ist, aber darf ich Ihnen ganz kurz erklären worum es geht? Dauert keine 2 Minuten."</div>
+
+<h4>Opener C: Der Direkte (nur für warme Leads mit vorherigem Kontakt)</h4>
+<div class="speak">"Hallo [Vorname], hier ist [dein Name]. Wir hatten mal kurz Kontakt über Instagram. Ich weiss nicht ob du dich erinnerst, aber ich hatte dir wegen euren Abläufen geschrieben, also wie ihr Anfragen und Termine aktuell abwickelt. Hast du gerade 2 Minuten?"</div>
+<p><span class="caps-red">NUR verwenden wenn es vorherigen Kontakt gab.</span></p>
+
+<h4>Reaktions-Baum nach dem Opener</h4>
+<table>
+<tr><th>Reaktion</th><th>Deine Antwort</th></tr>
+<tr><td>"Ja, worum geht es?"</td><td>Weiter zu Phase 2. <strong>Nicht sofort verkaufen.</strong></td></tr>
+<tr><td>"Was haben Sie da vor sich liegen?"</td><td>Neugier geweckt. "Im Grunde eine Kurzanalyse von Unternehmen in Ihrer Branche..."</td></tr>
+<tr><td>"Dafür bin ich nicht zuständig."</td><td>"Wer wäre der richtige Ansprechpartner?"</td></tr>
+<tr><td>"Ich hab keine Zeit."</td><td>Siehe Einwandbehandlung</td></tr>
+<tr><td>"Ist das Werbung?"</td><td>"Ja und nein. Ich bin kein Callcenter... Darf ich eine Frage stellen?"</td></tr>
+<tr><td>Sofort aufgelegt</td><td>Weiter. 20 Sekunden. Nicht persönlich.</td></tr>
+</table>
+</div>
+
+<!-- Phase 2 -->
+<div class="card phase">
+<div class="card-label">Phase 2</div>
+<h3 style="margin-top:0">Erlaubnis (10-15 Sekunden)</h3>
+<div class="speak">"Super, danke. Ganz kurze Frage vorab: Haben Sie gerade 2 Minuten? Wenn nicht, sage ich Ihnen nur kurz in einem Satz worum es geht und wir machen einen Termin für später. Kein Problem."</div>
+<div class="psych"><span class="ref">(Cialdini: Commitment & Consistency)</span> Kleine Ja-Antworten führen zu grossen Ja-Antworten. Wer sagt "Ja, 2 Minuten habe ich", hat zugestimmt zuzuhören.</div>
+</div>
+
+<!-- Phase 3 -->
+<div class="card phase">
+<div class="card-label">Phase 3</div>
+<h3 style="margin-top:0">Discovery (30-60 Sekunden)</h3>
+<p>Maximal zwei Fragen. Du willst einen einzigen Pain-Punkt finden. Nicht zehn. Einen.</p>
+<div class="psych"><span class="ref">(Miner)</span> Im Setting weckst du den Schmerz, im Closing löst du ihn.</div>
+
+<h4>Frage 1: Die Situations-Frage</h4>
+<div class="speak">"Sagen Sie mal, wenn jetzt eine Anfrage bei Ihnen reinkommt, sei es per Telefon, E-Mail oder über Instagram: Wie läuft das aktuell ab? Macht das jemand bei Ihnen von Hand, oder habt ihr da schon ein System dahinter?"</div>
+
+<p><strong>Mögliche Antworten:</strong></p>
+<table>
+<tr><th>Antwort</th><th>Deine Reaktion</th></tr>
+<tr><td>"Mache ich selbst"</td><td>"Verstehe. Wie viel Zeit kostet Sie das pro Tag, ungefähr?"</td></tr>
+<tr><td>"Mein Team macht das"</td><td>"Wie viele Stunden gehen da pro Woche rein? Und gehen manchmal Anfragen verloren weil keiner schnell genug reagiert?"</td></tr>
+<tr><td>"Läuft eigentlich ganz okay"</td><td>"Wie viele Anfragen versanden im Monat, weil niemand nachfasst? Schätzung reicht."</td></tr>
+</table>
+
+<h4>Frage 2: Die Impact-Frage</h4>
+<div class="speak">"Und wenn Sie sich jetzt mal vorstellen: Jede Anfrage wird automatisch qualifiziert, der Termin direkt vorgeschlagen, Follow-ups laufen alleine, ohne dass Sie oder Ihr Team auch nur einen Finger rühren. Was würde das pro Woche an Zeit freisetzen?"</div>
+<div class="psych"><span class="ref">(Miner)</span> Die stärkste Überzeugung kommt aus dem Mund des Kunden, nicht aus deinem.</div>
+</div>
+
+<!-- Phase 4 -->
+<div class="card phase">
+<div class="card-label">Phase 4</div>
+<h3 style="margin-top:0">Der Hook (20-40 Sekunden)</h3>
+
+<h4>Social-Proof-Bridge (universelle Vorlage)</h4>
+<div class="speak">"Verstehe. Genau das ist der Grund warum ich anrufe. Wir arbeiten gerade mit ein paar [Branche] in [Region/Deutschland] zusammen und haben was entwickelt, das die ehrlich überrascht hat."</div>
+<p class="stage">Kurze Pause. Lass die Neugier arbeiten.</p>
+<div class="speak">"Im Prinzip [branchenspezifischer Hook]. Und als ich Ihr Unternehmen gesehen habe, dachte ich mir: Das könnte bei denen auch funktionieren. Aber ob das tatsächlich der Fall ist, kann ich am Telefon schlecht beurteilen."</div>
+
+<h4>Branchenspezifische Hooks</h4>
+<table>
+<tr><th>Branche</th><th>Hook</th></tr>
+<tr><td>Immobilienmakler</td><td>"...ein KI-System, das Eigentümer-Anfragen automatisch qualifiziert, Bewertungstermine vorschlägt und Exposes verschickt. Ein Makler spart sich damit pro Woche etwa 10 Stunden manuelle Arbeit."</td></tr>
+<tr><td>Coaches</td><td>"...ein System, das Klienten-Anfragen automatisch beantwortet, Calls vorbucht und das Onboarding im Hintergrund abwickelt. Du hast wieder Zeit für die eigentliche Arbeit, statt ständig Termine zu jonglieren."</td></tr>
+<tr><td>Fitness</td><td>"...eine KI-Strecke, die Probetraining-Anfragen sofort bestätigt, Erinnerungen schickt und No-Shows automatisch nachfasst. Ein Studio hat damit die Probetraining-Show-Rate von 50 auf 80 Prozent gehoben, ohne Mehrarbeit."</td></tr>
+<tr><td>Aerzte</td><td>"...einen 24/7 KI-Assistenten, der Termin-Anfragen entgegennimmt, Patienten qualifiziert und das Telefon der Praxis entlastet. Eine Praxis hat damit eine halbe MFA-Stelle eingespart."</td></tr>
+<tr><td>Gastro</td><td>"...ein Reservierungs- und Anfrage-System, das automatisch läuft, Bestätigungen verschickt und Stammgäste pflegt. Ein Restaurant gewinnt damit pro Woche 6-8 Stunden zurück, die vorher am Telefon verbrannt sind."</td></tr>
+</table>
+</div>
+
+<!-- Phase 5 -->
+<div class="card phase">
+<div class="card-label">Phase 5</div>
+<h3 style="margin-top:0">Der Termin-Close (30-60 Sekunden)</h3>
+
+<div class="step">
+<div class="step-num">1</div>
+<div class="step-body">
+<strong>Die Brücke zum Termin</strong>
+<div class="speak">"Was ich vorschlagen würde: Mein Kollege zeigt Ihnen in einem kurzen Gespräch, was wir für vergleichbare [Branche] gemacht haben. 15 Minuten, kein Verkauf, kein Vertrag. Sie schauen sich das an und entscheiden selbst, ob es für Sie Sinn macht."</div>
+</div>
+</div>
+<div class="step">
+<div class="step-num">2</div>
+<div class="step-body">
+<strong>Die Alternativ-Frage</strong>
+<div class="speak">"Passt Ihnen eher diese Woche noch oder lieber Anfang nächste Woche?"</div>
+<p class="stage">Warte auf Antwort.</p>
+<div class="speak">"Okay. Wie wäre [konkreter Tag] um [Uhrzeit]? Oder besser [anderer Tag] um [andere Uhrzeit]?"</div>
+<p><span class="caps-warn">NIEMALS fragen:</span> "Wann passt es Ihnen?" <span class="caps-warn">IMMER:</span> Zwei konkrete Optionen.</p>
+</div>
+</div>
+<div class="step">
+<div class="step-num">3</div>
+<div class="step-body">
+<strong>Bestätigung und Daten</strong>
+<div class="speak">"Super. Dann schicke ich Ihnen gleich eine kurze Bestätigung per E-Mail. Was ist die beste Adresse dafür?"</div>
+<div class="speak">"Perfekt. [Vorname], mein Kollege Kevin meldet sich dann am [Tag] um [Uhrzeit] bei Ihnen. Ist ein lockeres Gespräch, kein Pitch. Danke für Ihre Zeit und schönen Tag noch."</div>
+</div>
+</div>
+<div class="step">
+<div class="step-num">4</div>
+<div class="step-body">
+<strong>Direkt nach dem Auflegen</strong>
+<ol>
+<li>Notiere sofort: Name, Firma, Branche, Termin, E-Mail, Telefon, Pain-Punkt, Stimmung</li>
+<li>Sende innerhalb von 30 Minuten die Termin-Bestätigung</li>
+<li><strong>Nächster Anruf.</strong> Nicht darüber nachdenken. Nicht feiern. Nächster Anruf.</li>
+</ol>
+</div>
+</div>
+</div>
+
+<!-- 4. GATEKEEPER -->
+<h2 id="gatekeeper">04 // GATEKEEPER-HANDLING</h2>
+
+<p><strong>Grundregel:</strong> Behandle den Gatekeeper mit dem gleichen Respekt wie den Entscheider. Nie von oben herab. Nie ungeduldig. Wer nett und authentisch ist, kommt durch.</p>
+
+<h4>Gatekeeper-Skript A: Standard</h4>
+<div class="speak">"Hallo! Ich versuche gerade [Vorname Nachname] zu erreichen. Ich hab hier was vorliegen, das sich auf [Firmenname] bezieht, und ich bin mir nicht sicher ob ich damit bei ihm richtig bin. Können Sie mich kurz verbinden oder mir sagen, wer der richtige Ansprechpartner wäre?"</div>
+
+<h4>Gatekeeper-Skript B: "Worum geht es?"</h4>
+<div class="speak">"Es geht um die internen Abläufe von [Firmenname], also wie Anfragen und Termine aktuell bearbeitet werden. Ich hab da was im Hinterkopf und wollte mit [Vorname] kurz abklären, ob das für ihn gerade ein Thema ist. Dauert keine 2 Minuten."</div>
+
+<h4>Gatekeeper-Skript C: Arztpraxis</h4>
+<div class="speak">"Guten Tag. Ich versuche den Ansprechpartner für die Praxis-Organisation zu erreichen. Konkret geht es darum wie Patientenanfragen und Termine ablaufen. Wer wäre dafür die richtige Person?"</div>
+
+<h4>"Er/Sie ist nicht da"</h4>
+<div class="speak">"Kein Problem. Wann würde ich ihn/sie am besten erreichen?"</div>
+
+<h4>"Schicken Sie eine E-Mail"</h4>
+<div class="speak">"Mach ich gerne. Was wäre die direkte E-Mail-Adresse von [Vorname]? Dann schick ich eine kurze Nachricht und ruf morgen nochmal an um sicherzugehen, dass die angekommen ist."</div>
+
+<!-- 5. VOICEMAIL -->
+<h2 id="voicemail">05 // VOICEMAIL-STRATEGIE</h2>
+
+<p>50-60% der Cold Calls landen auf der Mailbox. Eine gute Voicemail macht den nächsten Anruf warm statt kalt.</p>
+
+<div class="speak">"Hallo [Vorname], hier ist [dein Name]. Ich hatte eine kurze Frage zu [Firmenname] und dem Thema Prozess-Automatisierung, also wie Anfragen und Termine bei euch ablaufen. Ich bin mir nicht sicher ob ich damit bei Ihnen richtig bin, aber ich ruf morgen nochmal kurz an. Falls Sie vorher zurückrufen möchten: [deine Nummer]. Schönen Tag."</div>
+
+<p><strong>Länge:</strong> Maximal 20 Sekunden.</p>
+
+<h4>Voicemail-Sequenz</h4>
+<ul>
+<li><strong>Call 1:</strong> Voicemail hinterlassen (Skript oben)</li>
+<li><strong>Call 2</strong> (nächster Tag, andere Tageszeit): Anrufen, KEINE Voicemail</li>
+<li><strong>Call 3</strong> (2 Tage später): Kurze Voicemail: "Letzter Versuch von meiner Seite..."</li>
+<li><strong>Danach:</strong> Lead in "später nochmal versuchen" verschieben (4 Wochen Pause)</li>
+</ul>
+<div class="psych"><span class="ref">(Mere Exposure Effect)</span> Je öfter wir etwas hören, desto positiver nehmen wir es wahr.</div>
+
+<!-- 6. EINWANDBEHANDLUNG -->
+<h2 id="einwände">06 // EINWANDBEHANDLUNG (NEPQ-BASIERT)</h2>
+
+<div class="card meta">
+<p style="margin:0">Basiert auf NEPQ (Jeremy Miner). Das Prinzip: <strong>Du argumentierst nicht, du stellst Fragen.</strong> Du bist distanziert, unvoreingenommen, neugierig. Du drängst niemanden. Du führst den Prospect dazu, sich selbst zu überzeugen.</p>
+<p style="margin:12px 0 0"><strong>Die Meta-Regel:</strong> Ein Einwand bedeutet immer, dass du den Unterschied zwischen dem wo der Prospect steht und dem wo er hin will noch nicht klar genug gemacht hast.</p>
+</div>
+
+<!-- Einwand 1 -->
+<div class="card einwand">
+<div class="card-label">Einwand 1</div>
+<h3 style="margin-top:0">"Haben wir schon" / "Brauchen wir nicht"</h3>
+<p>Du bleibst komplett distanziert. Du gehst auf dein Schwert. Du zeigst null Widerstand.</p>
+<div class="speak">"Oh, [Name], das tut mir leid, ich wollte Sie nicht damit belästigen. Und um ehrlich zu sein, ich bin mir nicht mal sicher ob wir Ihnen überhaupt helfen könnten. Wir müssten erst ein bisschen mehr darüber wissen, wie eure internen Abläufe gerade aussehen, also wie Anfragen reinkommen, wie Termine gebucht werden, was schon automatisiert läuft und was noch manuell ist, nur um zu sehen ob wir überhaupt etwas für Sie tun könnten."</div>
+<p class="stage">Kurze Pause. Dann:</p>
+<div class="speak">"Wäre es in Ordnung, darüber kurz zu sprechen, nur um zu schauen ob es überhaupt Sinn machen würde?"</div>
+<p><strong>Was das macht:</strong> Wenn du sagst, du bist dir nicht mal sicher ob du helfen kannst, zeigst du dass du unvoreingenommen bist. Das nimmt sofort den Druck raus und der Prospect öffnet sich.</p>
+<p><span class="caps-red">NIEMALS:</span> Direkt dagegen argumentieren. "Aber unsere Lösung ist besser weil..." Das ist der schnellste Weg das Gespräch zu verlieren.</p>
+</div>
+
+<!-- Einwand 2 -->
+<div class="card einwand">
+<div class="card-label">Einwand 2</div>
+<h3 style="margin-top:0">"Kein Interesse"</h3>
+<p>Tu so als wärst du verwirrt. <span class="caps-warn">Verlangsame dein Tempo.</span> Wenn du anfängst schnell und nervös zu reden, wird der Prospect nervös und legt sofort auf.</p>
+<div class="speak">"Oh, das tut mir leid, ich wollte Sie nicht belästigen. Und nur damit Sie wissen, [Name], ich bin mir nicht mal sicher ob wir Ihnen überhaupt helfen könnten. Wir müssten erst ein bisschen mehr darüber verstehen, wie eure Anfragen und Termine aktuell abgewickelt werden und wo manuelle Arbeit Zeit frisst, um überhaupt zu sehen ob wir etwas für Sie tun könnten."</div>
+<p class="stage">Ruhig. Langsam. Distanziert.</p>
+<div class="speak">"Wäre es in Ordnung, das mal kurz anzuschauen?"</div>
+<p><strong>Das Prinzip:</strong> Du gehst auf dein Schwert. Du entschuldigst dich. Dann sagst du, dass du dir nicht mal sicher bist ob du helfen KANNST. Das ist das Gegenteil von dem was der Prospect erwartet. Das öffnet die Tür.</p>
+</div>
+
+<!-- Einwand 3 -->
+<div class="card einwand">
+<div class="card-label">Einwand 3</div>
+<h3 style="margin-top:0">"Ich muss meine Frau / meinen Partner fragen"</h3>
+<p>Die meisten Verkaufstrainer geben dir irgendein Gegenargument, und du verlierst 9 von 10 Deals damit. Hör auf damit.</p>
+
+<div class="step">
+<div class="step-num">1</div>
+<div class="step-body">
+<strong>Zustimmen</strong>
+<div class="speak">"Ja, [Name], das verstehe ich. Wie steht Ihre Frau / Ihr Partner denn grundsätzlich dazu, dass Sie [das Endergebnis wiederholen]?"</div>
+<p>Beispiel Makler: "Wie steht Ihre Frau dazu, dass Sie mehr Aufträge bekommen und euer Einkommen wächst?"</p>
+<p>Die meisten werden sagen: "Ich denke schon, dass sie das gut finden würde."</p>
+</div>
+</div>
+<div class="step">
+<div class="step-num">2</div>
+<div class="step-body">
+<strong>Konsequenz-Frage</strong>
+<div class="speak">"Aber was passiert, wenn Sie zu ihr gehen und sie sagt, nein, investier das Geld nicht? Wie würden Sie dann an [das Endergebnis] kommen?"</div>
+<p class="stage">Stille. Warten.</p>
+</div>
+</div>
+<div class="step">
+<div class="step-num">3</div>
+<div class="step-body">
+<strong>Letztes Mittel (nur wenn Schritt 1 und 2 nicht reichen)</strong>
+<div class="speak">"[Name], unter uns, ganz off the record. Was hält Sie WIRKLICH davon ab, heute den nächsten Schritt zu machen, damit Sie [Endergebnis wiederholen]?"</div>
+</div>
+</div>
+
+<p><strong>Im Setting-Kontext:</strong> Du setzt ja nur einen Termin, keinen Vertrag. "Gerade sprechen wir nur über 15 Minuten Gespräch, nicht über eine Entscheidung."</p>
+</div>
+
+<!-- Einwand 4 -->
+<div class="card einwand">
+<div class="card-label">Einwand 4</div>
+<h3 style="margin-top:0">"Ich muss drüber nachdenken" / "Ich will noch vergleichen"</h3>
+<p>Es gibt einen Grund warum der Prospect das sagt: Du hast ihm noch nicht klar genug gezeigt, was der Unterschied ist zwischen dem wo er gerade steht und dem wo er hin will.</p>
+
+<div class="speak">"Ja, kein Problem. Was genau würden Sie sich wünschen, das andere Anbieter Ihnen sagen? Was wäre das Entscheidende für Sie?"</div>
+<p class="stage">Zuhören. Wirklich zuhören.</p>
+<p>Was auch immer sie sagen, <strong>DAS</strong> ist der echte Einwand. Meistens kommt: Preis, Ergebnis, Vertrauen.</p>
+
+<h4>Wenn es um den Preis geht:</h4>
+<div class="speak">"Ah, also Sie wollen schauen ob es jemanden gibt der das günstiger macht? Ich will nur verstehen: Ist der Preis das Wichtigste für Sie, oder ist es eigentlich das Ergebnis, also [konkretes Endergebnis]?"</div>
+<p>Der billigste Anbieter und das beste Ergebnis sind zwei komplett verschiedene Dinge. Lass den Prospect das selbst erkennen.</p>
+</div>
+
+<!-- Einwand 5 -->
+<div class="card einwand">
+<div class="card-label">Einwand 5</div>
+<h3 style="margin-top:0">"Jetzt ist kein guter Zeitpunkt" / "Später vielleicht"</h3>
+
+<div class="speak">"Nicht so schlimm, aber danke fürs Kompliment."</div>
+<p class="stage">Kurze Pause.</p>
+<div class="speak">"Darf ich Sie was fragen? Sie können sich jederzeit bei mir melden, das ist gar kein Problem, ok?"</div>
+<p class="stage">Prospect sagt ok.</p>
+<div class="speak">"Wie kann ich Ihnen vermitteln, dass Sie gerade einen Fehler machen könnten, ohne dass Sie sauer auf mich werden?"</div>
+<p class="stage">Stille. Warten.</p>
+<p>Das ist eine <strong>NEPQ Konsequenz-Frage.</strong> Du nimmst den Prospect aus seinem Frame ("Jetzt nicht, später") und setzt ihn in einen neuen Frame ("Was wenn ich gerade einen Fehler mache?"). Das ändert komplett wie er über die Situation nachdenkt.</p>
+</div>
+
+<!-- Einwand 6 -->
+<div class="card einwand">
+<div class="card-label">Einwand 6</div>
+<h3 style="margin-top:0">"Zu teuer" / "Das Budget hab ich nicht"</h3>
+<p>Nicht erklären. Nicht rechtfertigen. Stattdessen eine Parallel-Frage stellen:</p>
+<div class="speak">"Hmm, wie meinen Sie das, zu teuer?"</div>
+<p class="stage">Zuhören.</p>
+<div class="speak">"Ok, [Name], sagen Sie mir mal aus Ihrer Sicht: Was ist teurer? Ist es teurer, das Geld zusammenzunehmen, [Problem wird gelöst] und Sie bekommen [Endergebnis]? Oder ist es teurer, nichts zu tun, die Probleme bleiben die gleichen und es verändert sich nie etwas? Was ist in Ihren Augen teurer?"</div>
+<p class="stage caps-warn">MUND HALTEN. SCHWEIGEN. WARTEN.</p>
+
+<h4>Branchenspezifisch</h4>
+<table>
+<tr><th>Branche</th><th>Parallel-Frage</th></tr>
+<tr><td>Immobilienmakler</td><td>"Was ist teurer: Die einmalige Investition für das System, oder jede Woche 10 Stunden manuelle Anfragen-Bearbeitung und Bewertungs-Termine, die liegen bleiben?"</td></tr>
+<tr><td>Coach</td><td>"Was ist teurer: Die Automatisierung jetzt, oder jeden Monat Klienten zu verlieren weil Anfragen erst nach 24 Stunden beantwortet werden?"</td></tr>
+<tr><td>Fitness Studio</td><td>"Was ist teurer: Das System einmal, oder die Hälfte der Probetraining-Anmeldungen die nie erscheinen weil keiner erinnert?"</td></tr>
+<tr><td>Zahnarzt</td><td>"Was ist teurer: Die Automatisierung der Termin-Anfragen, oder weiterhin eine halbe MFA-Stelle, die nur Anrufe annimmt?"</td></tr>
+<tr><td>Gastro</td><td>"Was ist teurer: Das Reservierungssystem einmal, oder jede Woche 6-8 Stunden am Telefon, die in Reservierungen versinken statt im Service?"</td></tr>
+</table>
+</div>
+
+<!-- Einwand 7 -->
+<div class="card einwand">
+<div class="card-label">Einwand 7</div>
+<h3 style="margin-top:0">"Rufen Sie nicht mehr an"</h3>
+<div class="speak">"Verstanden, ist notiert. Schönen Tag noch."</div>
+<p>Fertig. Kein "Aber". Kein "Darf ich fragen warum?" Kein Nachfassen. Diese Grenze wird respektiert. Sofort. Jedes Mal. <strong>Lead aus der Liste streichen. Nächster Anruf. 20 Sekunden.</strong></p>
+</div>
+
+<!-- Meta-Regel -->
+<div class="card meta">
+<h3 style="margin-top:0;color:var(--gold)">Meta-Regel: Detachment gewinnt</h3>
+<p>Der rote Faden durch jede einzelne dieser Techniken: Du bist nicht der Verkäufer der verzweifelt einen Termin setzen will. Du bist der Experte der sich nicht sicher ist ob er helfen kann. Du bist neugierig, nicht pushy. Du stellst Fragen, du argumentierst nicht.</p>
+<p>Die kraftvollsten Momente in jedem Setting-Call sind die, in denen du <span class="caps-warn">NICHTS</span> sagst. Nach der Konsequenz-Frage. Nach der Parallel-Frage. <span class="caps-warn">MUND HALTEN.</span> Der Prospect muss seine eigene Antwort finden.</p>
+</div>
+
+<!-- 7. BRANCHEN -->
+<h2 id="branchen">07 // BRANCHENSPEZIFISCHE KOMPLETTSKRIPTE</h2>
+
+<div class="card branche">
+<div class="card-label">TIER 1</div>
+<h3 style="margin-top:0">Immobilienmakler</h3>
+<p><strong>Anrede:</strong> Du oder Sie, je nach Auftreten. Makler sind Vertriebler, sie verstehen den Verkaufsprozess.</p>
+<h4>Opener</h4>
+<div class="speak">"Hallo, spreche ich hier mit [Vorname Nachname]? ... Gut. Ich hab hier gerade was zu Ihrem Maklerbüro vorliegen und bin mir nicht sicher, ob ich damit bei Ihnen richtig bin. Sind Sie derjenige der sich um die internen Abläufe kümmert? Also wie Anfragen reinkommen, wie Bewertungen vereinbart werden, diese Richtung?"</div>
+<h4>Discovery</h4>
+<div class="speak">"Mal ehrlich: Wenn ein Eigentümer-Lead reinkommt, wer kümmert sich aktuell drum? Werden die Anfragen manuell qualifiziert, Termine per Hand vereinbart, Exposes selbst zusammengestellt? Oder läuft da schon was automatisch?"</div>
+<h4>Hook</h4>
+<div class="speak">"Wir bauen gerade für ein paar Makler eine massgeschneiderte KI-Strecke, die genau das übernimmt: Eingehende Eigentümer-Anfragen werden automatisch qualifiziert, ein Bewertungstermin wird direkt vorgeschlagen, das Expose läuft per System raus. Ein Makler spart sich damit pro Woche etwa 10 Stunden manuelle Arbeit und keine Anfrage versandet mehr."</div>
+<h4>Termin-Close</h4>
+<div class="speak">"Ob das für euer Büro überhaupt Sinn macht, weiss ich nicht. Dazu müsste sich mein Kollege eure Abläufe ansehen. 15 Minuten reichen. Passt Ihnen eher diese oder nächste Woche?"</div>
+<p><strong>ROI:</strong> "10 Stunden pro Woche sind 40 Stunden im Monat. Plus die Anfragen die heute versanden, weil keiner sofort reagiert. Eine einzige zusätzliche Maklerprovision liegt bei 5.000 bis 15.000 EUR. Das System rechnet sich nach dem ersten Deal."</p>
+</div>
+
+<div class="card branche">
+<div class="card-label">TIER 1</div>
+<h3 style="margin-top:0">Coaches und Berater</h3>
+<p><strong>Anrede:</strong> Du. Kernthema: Zeit. Coaches verkaufen ihre Stunden. Jede Stunde die in Termin-Koordination oder Onboarding-Mails verschwindet, ist verlorenes Umsatzpotenzial.</p>
+<h4>Opener</h4>
+<div class="speak">"Hey [Vorname], hier ist [dein Name]. Ich hab mir gerade dein Profil angeschaut und hatte eine Frage zu deinen Abläufen im Hintergrund. Hast du 2 Minuten?"</div>
+<div class="speak">"Dein Content ist wirklich stark, viele Anfragen kommen sicher rein. Mich würde eine Sache interessieren: Wer kümmert sich bei dir aktuell um die ganzen Termin-Anfragen, Onboarding-Mails und Erinnerungen?"</div>
+<h4>Discovery</h4>
+<div class="speak">"Mal ehrlich: Wie viele Stunden pro Woche gehen bei dir aktuell drauf für Sachen wie Termin-Koordination, Anfragen beantworten, Klienten-Onboarding, Rechnungen rausschicken? Schätzung reicht."</div>
+<h4>Hook</h4>
+<div class="speak">"Wir bauen gerade für einen Coach in [Stadt] ein System, das genau diese Aufgaben übernimmt: Anfragen werden automatisch beantwortet und qualifiziert, der Termin wird gebucht, das Onboarding läuft im Hintergrund. Der hat dadurch wieder 8 Stunden pro Woche frei, für die eigentliche Arbeit mit Klienten oder Content."</div>
+<p><strong>ROI:</strong> "Wenn deine Coaching-Stunde bei 150 bis 250 EUR liegt: 8 Stunden zurückgewonnen pro Woche sind 1.200 bis 2.000 EUR mehr Umsatzpotenzial. Das System hat sich nach 2-3 Wochen bezahlt."</p>
+</div>
+
+<div class="card branche">
+<div class="card-label">TIER 1</div>
+<h3 style="margin-top:0">Fitness Studios</h3>
+<p><strong>Anrede:</strong> Du. Kurze Aufmerksamkeitsspanne, schnell auf den Punkt kommen.</p>
+<h4>Opener</h4>
+<div class="speak">"Hey, bin ich hier bei [Studioname]? Super. Bist du der Inhaber? ... Cool. Ich hab hier was zu eurem Studio vorliegen. Kurze Frage: Wie läuft das bei euch, wenn jemand Probetraining anfragt? Macht das wer am Tresen, oder habt ihr da schon was Automatisches?"</div>
+<h4>Discovery</h4>
+<div class="speak">"Mal ehrlich: Wie hoch ist eure Show-Rate beim Probetraining? Wie viele kommen tatsächlich, von denen die sich anmelden? Und wer fasst nach, wenn jemand nicht erscheint?"</div>
+<h4>Hook</h4>
+<div class="speak">"Wir bauen gerade für ein Studio in [Stadt] eine KI-Strecke, die Probetraining-Anfragen sofort bestätigt, Erinnerungen schickt und No-Shows automatisch zurückholt. Die Show-Rate ist von 50 auf 80 Prozent gestiegen, ohne dass jemand am Tresen mehr machen muss."</div>
+<p><strong>ROI:</strong> "Ein neues Mitglied: 60 EUR/Monat x 18 Monate = 1.080 EUR Lifetime Value. Wenn ihr von 10 Probetrainings vorher 5 Abschlüsse hattet und jetzt 8: drei zusätzliche Mitglieder pro Monat = 3.240 EUR Mehrumsatz, ohne eine Minute Zusatzarbeit."</p>
+</div>
+
+<div class="card branche">
+<div class="card-label">TIER 2</div>
+<h3 style="margin-top:0">Aerzte und Zahnärzte</h3>
+<p><strong>Anrede:</strong> Immer Sie. Oft geht die Praxismanagerin ans Telefon. Sie kann der Entscheider sein, besonders bei Themen die das Praxisteam entlasten.</p>
+<h4>Opener (Gatekeeper)</h4>
+<div class="speak">"Guten Tag. Ich versuche den Ansprechpartner für die Praxis-Organisation zu erreichen. Konkret geht es darum wie Termin-Anfragen und Patienten-Aufnahmen ablaufen und wo das Team aktuell am meisten Zeit verliert."</div>
+<h4>Discovery</h4>
+<div class="speak">"Wie viel Zeit verbringen Ihre MFAs aktuell täglich am Telefon, nur um Termine zu vereinbaren, Rezepte zu klären oder Rückfragen zu beantworten? Schätzung reicht."</div>
+<div class="speak">"Und kommt es vor, dass Patienten gar nicht durchkommen weil das Telefon dauerbelegt ist?"</div>
+<h4>Hook</h4>
+<div class="speak">"Wir bauen gerade für eine Praxis einen 24/7 KI-Assistenten, der Termin-Anfragen entgegennimmt, Patienten vorqualifiziert und Standard-Rückfragen beantwortet. Die Praxis hat damit eine halbe MFA-Stelle eingespart und gleichzeitig die Patienten-Erreichbarkeit verdoppelt."</div>
+<p><strong>ROI:</strong> "Eine halbe MFA-Stelle kostet zwischen 1.500 und 2.000 EUR pro Monat. Das System hat sich nach 2-3 Monaten bezahlt und arbeitet danach im Hintergrund weiter."</p>
+</div>
+
+<div class="card branche">
+<div class="card-label">TIER 2</div>
+<h3 style="margin-top:0">Gastro und Restaurants</h3>
+<p><strong>Anrede:</strong> Du. Beste Anrufzeit: 9-11 Uhr oder 15-16 Uhr. <span class="caps-red">NICHT während der Servicezeiten.</span></p>
+<h4>Opener</h4>
+<div class="speak">"Hey, bin ich hier beim [Restaurantname]? Cool. Bist du der Inhaber? ... Ich hab eine kurze Frage zu eurem Reservierungs-Setup. Hast du kurz 2 Minuten?"</div>
+<h4>Discovery</h4>
+<div class="speak">"Wie viele Stunden pro Woche verbringt ihr aktuell am Telefon, nur für Reservierungen, Änderungen und Standard-Fragen? Und wer macht das, wenn ihr im Service seid?"</div>
+<h4>Hook</h4>
+<div class="speak">"Wir bauen gerade für ein Restaurant ein System, das Reservierungen automatisch annimmt, bestätigt, Änderungen verwaltet und sogar Stammgäste personalisiert pflegt. Das Restaurant hat dadurch pro Woche 6-8 Stunden zurückgewonnen, die vorher am Telefon verbrannt sind."</div>
+<p><strong>ROI:</strong> "6-8 Stunden pro Woche, die euer Team wieder im Service ist statt am Hörer. Plus weniger Fehler bei Doppelbuchungen. Das System rechnet sich allein durch die gesparte Personalzeit."</p>
+</div>
+
+<!-- 8. WAS WENN -->
+<h2 id="wasWenn">08 // KONVERSATIONSVERLAEUFE: WAS WENN...</h2>
+
+<table>
+<tr><th>Situation</th><th>Reaktion</th></tr>
+<tr><td><strong>"Ja, zeig mir das"</strong></td><td>Nicht feiern. Sofort Termin festmachen. Daten einsammeln.</td></tr>
+<tr><td><strong>Wird persönlich/aggressiv</strong></td><td>"Verstehe, ich wollte Sie nicht stören. Schönen Tag." Auflegen.</td></tr>
+<tr><td><strong>Fragt technische Details</strong></td><td>"Genau die beantwortet mein Kollege im Detail. 15 Minuten."</td></tr>
+<tr><td><strong>"Haben gerade Relaunch hinter uns"</strong></td><td>"Glückwunsch! Seid ihr zufrieden mit den Ergebnissen? Kommen Anfragen rein?"</td></tr>
+<tr><td><strong>"Können Sie mir eine Demo zeigen?"</strong></td><td>"Genau dafür ist das 15-Min-Gespräch. Passt Ihnen [Tag]?"</td></tr>
+<tr><td><strong>Frage die du nicht beantworten kannst</strong></td><td>"Ehrlich gesagt: Das kann mein Kollege besser. Genau deshalb schlage ich die 15 Minuten vor."</td></tr>
+</table>
+
+<!-- 9. HANDOFF -->
+<h2 id="handoff">09 // HANDOFF AN KEVIN</h2>
+
+<h3>Handoff-Notiz (innerhalb von 5 Minuten)</h3>
+<table>
+<tr><th>Feld</th><th>Inhalt</th></tr>
+<tr><td>Name + Firma</td><td>Vollständiger Name, Firmenname</td></tr>
+<tr><td>Branche</td><td>Makler / Coach / Fitness / Arzt / Gastro</td></tr>
+<tr><td>Termin</td><td>Tag, Uhrzeit</td></tr>
+<tr><td>Telefon</td><td>Mobilnummer bevorzugt</td></tr>
+<tr><td>E-Mail</td><td>Für Terminbestätigung</td></tr>
+<tr><td>Pain-Punkt</td><td>SEINE Worte, nicht deine Interpretation</td></tr>
+<tr><td>Prozess-Status</td><td>Was läuft manuell? Welche Tools werden genutzt? Wo ist der größte Zeitfresser?</td></tr>
+<tr><td>Stimmung</td><td>Enthusiastisch / Neugierig / Skeptisch / Pragmatisch</td></tr>
+<tr><td>Erwartete Einwände</td><td>Was könnte Kevin begegnen?</td></tr>
+<tr><td>Sonstiges</td><td>Alles was Kevin wissen sollte</td></tr>
+</table>
+
+<h3>Terminbestätigung an den Lead (innerhalb von 30 Min)</h3>
+<div class="speak">"Hallo [Vorname], kurze Bestätigung für unser Gespräch am [Tag] um [Uhrzeit]. Mein Kollege Kevin zeigt Ihnen in 15 Minuten, wie eine massgeschneiderte KI-Automatisierung für eure Abläufe aussehen kann, die [branchenspezifischer Nutzen]. Kein Verkauf, keine Verpflichtung, einfach anschauen. Bis dann!"</div>
+
+<h3>Erinnerung am Tag vor dem Termin</h3>
+<div class="speak">"Hallo [Vorname], kurze Erinnerung an unser Gespräch morgen um [Uhrzeit]. Kevin freut sich drauf. Bis morgen!"</div>
+
+<h3>No-Show-Protokoll</h3>
+<table>
+<tr><th>Zeitpunkt</th><th>Aktion</th></tr>
+<tr><td><strong>T+5 Min</strong></td><td>Kevin ruft an: "Ist was dazwischengekommen?"</td></tr>
+<tr><td><strong>T+30 Min</strong></td><td>Setter schreibt: "Soll ich einen neuen Termin vorschlagen?"</td></tr>
+<tr><td><strong>T+48 Std</strong></td><td>Letzte Nachricht: "Letzter Versuch. Falls aktuell, melden Sie sich."</td></tr>
+<tr><td><strong>Danach</strong></td><td>Lead in "später" verschieben. In 4 Wochen nochmal.</td></tr>
+</table>
+
+<!-- 10. BEISPIELE -->
+<h2 id="beispiele">10 // VOLLSTAENDIGE BEISPIEL-GESPRAECHE</h2>
+
+<div class="card beispiel">
+<div class="card-label">Beispiel 1 // Immobilienmakler // Positiver Verlauf (2:30 Min)</div>
+<div class="dialog">
+<div class="line"><span class="speaker du">DU</span><span class="text">"Hallo... hallo! Spreche ich hier mit Thomas Berger?"</span></div>
+<div class="line"><span class="speaker lead">LEAD</span><span class="text">"Ja, Berger hier. Worum geht es?"</span></div>
+<div class="line"><span class="speaker du">DU</span><span class="text">"Ah super, gut dass ich Sie direkt erreiche. Ich hab hier gerade was vor mir liegen zu Ihrem Maklerbüro. Ich bin mir ehrlich gesagt nicht ganz sicher ob ich damit bei Ihnen richtig bin. Sind Sie derjenige der sich um die internen Abläufe kümmert? Also wie Anfragen reinkommen, Termine vereinbart werden, Exposes rausgehen?"</span></div>
+<div class="line"><span class="speaker lead">LEAD</span><span class="text">"Ja, das bin ich. Was genau haben Sie da?"</span></div>
+<div class="line"><span class="speaker du">DU</span><span class="text">"Danke. Haben Sie gerade 2 Minuten? Wenn nicht, ruf ich gerne später nochmal an."</span></div>
+<div class="line"><span class="speaker lead">LEAD</span><span class="text">"Ja, kurz. Schiessen Sie."</span></div>
+<div class="line"><span class="speaker du">DU</span><span class="text">"Wenn bei Ihnen eine Eigentümer-Anfrage reinkommt, wer kümmert sich aktuell drum? Wird die manuell qualifiziert, Termin per Hand vereinbart, Expose selbst zusammengestellt?"</span></div>
+<div class="line"><span class="speaker lead">LEAD</span><span class="text">"Mache ich selbst oder meine Assistentin. Telefonisch oder per Mail."</span></div>
+<div class="line"><span class="speaker du">DU</span><span class="text">"Verstehe. Und wie viel Zeit kostet das die Woche, ungefähr?"</span></div>
+<div class="line"><span class="speaker lead">LEAD</span><span class="text">"Schwer zu sagen. Wahrscheinlich 8-10 Stunden, wenn ich ehrlich bin."</span></div>
+<div class="line"><span class="speaker du">DU</span><span class="text">"Genau. Der Grund warum ich anrufe: Wir bauen gerade für ein paar Makler ein massgeschneidertes KI-System, das genau das übernimmt. Anfragen werden automatisch qualifiziert, Bewertungstermin direkt vorgeschlagen, Expose läuft per System raus. Ein Makler hat damit jetzt 10 Stunden pro Woche frei und keine Anfrage versandet mehr. Ob das für euer Büro genauso funktioniert, kann ich am Telefon schlecht beurteilen."</span></div>
+<div class="line"><span class="speaker lead">LEAD</span><span class="text">"10 Stunden? Was kostet sowas?"</span></div>
+<div class="line"><span class="speaker du">DU</span><span class="text">"Kommt drauf an wie eure Abläufe konkret aussehen. Mein Kollege schaut sich das in 15 Minuten an und sagt euch, was Sinn macht. Kein Verkauf, kein Vertrag. Passt Ihnen eher diese Woche oder Anfang nächste?"</span></div>
+<div class="line"><span class="speaker lead">LEAD</span><span class="text">"Nächste Woche wäre besser."</span></div>
+<div class="line"><span class="speaker du">DU</span><span class="text">"Wie wäre Dienstag um 10 oder Mittwoch um 14?"</span></div>
+<div class="line"><span class="speaker lead">LEAD</span><span class="text">"Mittwoch 14 Uhr passt."</span></div>
+<div class="line"><span class="speaker du">DU</span><span class="text">"Super. Ich schick Ihnen eine kurze Bestätigung per E-Mail. Was ist die beste Adresse?"</span></div>
+<div class="line"><span class="speaker lead">LEAD</span><span class="text">"berger@immobilien-berger.de"</span></div>
+<div class="line"><span class="speaker du">DU</span><span class="text">"Perfekt. Mein Kollege Kevin meldet sich Mittwoch um 14 Uhr. Kurzes, lockeres Gespräch. Danke für Ihre Zeit, Herr Berger. Schönen Tag."</span></div>
+</div>
+</div>
+
+<div class="card beispiel">
+<div class="card-label">Beispiel 2 // Fitness Studio // Einwände (3:00 Min)</div>
+<div class="dialog">
+<div class="line"><span class="speaker du">DU</span><span class="text">"Hey, bin ich hier beim FitZone?"</span></div>
+<div class="line"><span class="speaker lead">LEAD</span><span class="text">"Ja, hier ist Alex."</span></div>
+<div class="line"><span class="speaker du">DU</span><span class="text">"Hey Alex. Bist du der Inhaber? ... Cool. Ich hab hier was zu eurem Studio vorliegen. Hast du gerade 2 Minuten?"</span></div>
+<div class="line"><span class="speaker lead">LEAD</span><span class="text">"Ja, kurz. Was gibt es?"</span></div>
+<div class="line"><span class="speaker du">DU</span><span class="text">"Kurze Frage: Wenn jemand bei euch Probetraining anfragt, wie läuft das ab? Macht das wer am Tresen oder habt ihr da schon was Automatisches?"</span></div>
+<div class="line"><span class="speaker lead">LEAD</span><span class="text">"Das macht meistens die Theke. Manuell."</span></div>
+<div class="line"><span class="speaker du">DU</span><span class="text">"Verstehe. Und wie hoch ist die Show-Rate, also wie viele kommen tatsächlich von denen die sich anmelden?"</span></div>
+<div class="line"><span class="speaker lead">LEAD</span><span class="text"><em>*lacht*</em> "Schwer zu sagen, vielleicht die Hälfte. Viele vergessen das einfach."</span></div>
+<div class="line"><span class="speaker du">DU</span><span class="text">"Kennen wir. Wir bauen gerade für ein Studio in Köln eine KI-Strecke, die Probetraining-Anfragen sofort bestätigt, Erinnerungen schickt und No-Shows automatisch zurückholt. Die Show-Rate ist von 50 auf 80 Prozent gestiegen, ohne dass jemand am Tresen mehr machen muss."</span></div>
+<div class="line"><span class="speaker lead">LEAD</span><span class="text">"Klingt nicht schlecht. Was kostet sowas?"</span></div>
+<div class="line"><span class="speaker du">DU</span><span class="text">"Gute Frage. Hängt davon ab wie eure Abläufe aussehen, weil wir das massgeschneidert bauen. Bei vergleichbaren Studios liegt die Investition zwischen 1.500 und 5.000 EUR. Bei 1.080 EUR Lifetime Value pro Mitglied: drei zusätzliche Abschlüsse und das System ist drin. Mein Kollege klärt die Details in 15 Minuten. Passt dir eher diese oder nächste Woche?"</span></div>
+<div class="line"><span class="speaker lead">LEAD</span><span class="text">"Nächste Woche. Dienstag würde gehen."</span></div>
+<div class="line"><span class="speaker du">DU</span><span class="text">"Dienstag um 10 oder lieber Nachmittag?"</span></div>
+<div class="line"><span class="speaker lead">LEAD</span><span class="text">"10 Uhr passt."</span></div>
+<div class="line"><span class="speaker du">DU</span><span class="text">"Super Alex. Kevin meldet sich Dienstag um 10. Lockeres Gespräch, kein Druck. Bis dann!"</span></div>
+</div>
+</div>
+
+<div class="card beispiel">
+<div class="card-label">Beispiel 3 // Coach // Einwand "Kein Interesse" umgedreht (2:45 Min)</div>
+<div class="dialog">
+<div class="line"><span class="speaker du">DU</span><span class="text">"Hey Laura, hier ist Max. Ich hab mir gerade dein Profil angeschaut und mir ist was aufgefallen. Hast du 2 Minuten?"</span></div>
+<div class="line"><span class="speaker lead">LEAD</span><span class="text">"Um was geht es?"</span></div>
+<div class="line"><span class="speaker du">DU</span><span class="text">"Dein Content ist richtig stark, da kommen sicher viele Anfragen rein. Mich interessiert eine Sache: Wer kümmert sich bei dir aktuell um den ganzen Klein-Kram dahinter? Also Termin-Anfragen, Onboarding-Mails, Erinnerungen, all sowas?"</span></div>
+<div class="line"><span class="speaker lead">LEAD</span><span class="text">"Ich. Das frisst echt viel Zeit, aber gerade hab ich da kein Interesse dran was zu ändern."</span></div>
+<div class="line"><span class="speaker du">DU</span><span class="text">"Verstehe ich total. Darf ich eine einzige Frage stellen? Wenn die Antwort Nein ist, bin ich sofort weg. Versprochen."</span></div>
+<div class="line"><span class="speaker lead">LEAD</span><span class="text">"Okay, eine Frage."</span></div>
+<div class="line"><span class="speaker du">DU</span><span class="text">"Wenn du diese 5-10 Stunden pro Woche, die in Termin-Koordination und Mails verschwinden, wieder für Klienten oder Content frei hättest: Was wäre das für dein Business wert?"</span></div>
+<div class="line"><span class="speaker lead">LEAD</span><span class="text"><em>*Pause*</em> "Schon einiges, ehrlich gesagt."</span></div>
+<div class="line"><span class="speaker du">DU</span><span class="text">"Genau. Wir bauen massgeschneiderte KI-Systeme die genau diese Aufgaben übernehmen: Anfragen werden automatisch beantwortet und qualifiziert, der Termin wird gebucht, das Onboarding läuft im Hintergrund. Ein Coach in [Stadt] hat damit jetzt wieder 8 Stunden pro Woche frei. Ob das bei dir genauso geht, weiss ich nicht. Aber mein Kollege kann das in 15 Minuten einschätzen. Passt dir diese Woche oder nächste?"</span></div>
+<div class="line"><span class="speaker lead">LEAD</span><span class="text">"Nächste Woche wäre besser."</span></div>
+<div class="line"><span class="speaker du">DU</span><span class="text">"Mittwoch um 11 oder Donnerstag um 14?"</span></div>
+<div class="line"><span class="speaker lead">LEAD</span><span class="text">"Donnerstag 14 Uhr."</span></div>
+<div class="line"><span class="speaker du">DU</span><span class="text">"Super Laura. Ich schick dir eine kurze Bestätigung. Kevin freut sich aufs Gespräch. Schönen Tag!"</span></div>
+</div>
+</div>
+
+<!-- 11. CHEAT SHEET -->
+<h2 id="cheatsheet">11 // CHEAT SHEET</h2>
+<p style="color:var(--gold);font-weight:600">Ausdrucken und neben das Telefon legen.</p>
+
+<div class="cheat">
+<div class="cheat-title">DIE 5 PHASEN AUF EINEN BLICK</div>
+<table>
+<tr><th>Phase</th><th>Dauer</th><th>Was du tust</th><th>Ton</th></tr>
+<tr><td>1. Opener</td><td>10-20 Sek</td><td>"Hab hier was vorliegen, bin nicht sicher ob ich richtig bin"</td><td><span class="tone verwirrt">Verwirrt</span></td></tr>
+<tr><td>2. Erlaubnis</td><td>10-15 Sek</td><td>"Haben Sie 2 Minuten?"</td><td><span class="tone beiläufig">Respektvoll</span></td></tr>
+<tr><td>3. Discovery</td><td>30-60 Sek</td><td>1-2 Fragen: Wie laufen Anfragen/Termine? Wo geht Zeit drauf?</td><td><span class="tone neugier">Neugierig</span></td></tr>
+<tr><td>4. Hook</td><td>20-40 Sek</td><td>Social Proof + branchenspezifisches Beispiel</td><td><span class="tone begeistert">Begeistert</span></td></tr>
+<tr><td>5. Termin</td><td>30-60 Sek</td><td>Alternativ-Frage: "Diese oder nächste Woche?"</td><td><span class="tone beiläufig">Beiläufig</span></td></tr>
+</table>
+</div>
+
+<div class="cheat">
+<div class="cheat-title">EINWAENDE SCHNELL-REFERENZ</div>
+<table>
+<tr><th>Einwand</th><th>Erste Reaktion</th></tr>
+<tr><td>"Haben wir schon"</td><td>"Ich bin mir nicht mal sicher ob wir helfen könnten. Wäre es ok, kurz zu sprechen?"</td></tr>
+<tr><td>"Kein Interesse"</td><td>Verwirrt tun. Langsam. "Ich bin mir nicht sicher ob wir helfen könnten..."</td></tr>
+<tr><td>"Partner fragen"</td><td>"Wie steht Ihr Partner dazu, dass Sie [Endergebnis]?"</td></tr>
+<tr><td>"Muss nachdenken"</td><td>"Was würden Sie sich wünschen, das andere Anbieter sagen?"</td></tr>
+<tr><td>"Jetzt nicht"</td><td>"Wie kann ich vermitteln, dass Sie einen Fehler machen könnten?"</td></tr>
+<tr><td>"Zu teuer"</td><td>"Was ist teurer: Investieren oder nichts tun und es ändert sich nie?"</td></tr>
+<tr><td>"Nicht mehr anrufen"</td><td>"Verstanden, ist notiert. Schönen Tag."</td></tr>
+</table>
+</div>
+
+<div class="cheat">
+<div class="cheat-title">TONALITAET-ERINNERUNG</div>
+<ul>
+<li><span class="caps-warn">LANGSAM</span> sprechen. 20% langsamer als du denkst.</li>
+<li>Pausen <span class="caps-warn">AUSHALTEN</span>. 3-5 Sekunden nach jeder Frage.</li>
+<li>Unsicher klingen, nicht enthusiastisch.</li>
+<li>Fragen stellen, nicht erklären.</li>
+<li>Lächeln hört man am Telefon. Wirklich.</li>
+<li>Stille nach der Frage: Mund zu. Wer zuerst redet, verliert.</li>
+<li>Aufgelegt werden ist Teil des Jobs. Nächster Anruf, 20 Sekunden.</li>
+</ul>
+</div>
+
+<div class="cheat">
+<div class="cheat-title">KPIs SETTING-CALLS</div>
+<div class="kpi-grid">
+<div class="kpi"><div class="kpi-val">15-20</div><div class="kpi-label">Calls / Stunde</div></div>
+<div class="kpi"><div class="kpi-val">30-40%</div><div class="kpi-label">Gespräche</div></div>
+<div class="kpi"><div class="kpi-val">15-25%</div><div class="kpi-label">Terminquote</div></div>
+<div class="kpi"><div class="kpi-val">70-80%</div><div class="kpi-label">Show-Rate</div></div>
+</div>
+<p style="text-align:center;color:var(--text-3);font-size:13px;margin-top:8px">Bei 60 Calls/Tag: 20-24 Gespräche, 3-6 Termine, 2-5 erscheinen zum Call mit Kevin.</p>
+</div>
+
+<!-- 10 GOLDENE REGELN -->
+<h2 id="regeln">DIE 10 GOLDENEN REGELN DES SETTINGS</h2>
+
+<div class="rule"><div class="rule-num">1</div><div class="rule-text"><strong>Du verkaufst nichts. Du setzt einen Termin.</strong> Wer am Telefon anfängt zu verkaufen, hat verloren.</div></div>
+<div class="rule"><div class="rule-num">2</div><div class="rule-text"><strong>Die ersten 4 Sekunden entscheiden alles.</strong> Klingst du wie ein Verkäufer, ist das Gespräch vorbei.</div></div>
+<div class="rule"><div class="rule-num">3</div><div class="rule-text"><strong>Fragen stellen, nie erklären.</strong> Jede Aussage gibt dem Lead eine Ausrede aufzulegen. Jede Frage hält ihn im Gespräch.</div></div>
+<div class="rule"><div class="rule-num">4</div><div class="rule-text"><strong>Stille ist deine stärkste Waffe.</strong> 3-5 Sekunden nach jeder Frage. Wer die Stille nicht aushalt und nachschiebt, verliert.</div></div>
+<div class="rule"><div class="rule-num">5</div><div class="rule-text"><strong>Immer zwei Optionen, nie eine.</strong> "Dienstag oder Mittwoch?" schlägt "Wann passt es?" jedes Mal.</div></div>
+<div class="rule"><div class="rule-num">6</div><div class="rule-text"><strong>Einwände sind Fragen, keine Absagen.</strong> "Kein Interesse" heisst "Überzeug mich in 15 Sekunden."</div></div>
+<div class="rule"><div class="rule-num">7</div><div class="rule-text"><strong>Auflegen ist Teil des Jobs.</strong> 20 Sekunden später rufst du den nächsten an.</div></div>
+<div class="rule"><div class="rule-num">8</div><div class="rule-text"><strong>Nie den Preis verteidigen, immer den Wert zeigen.</strong> Preis-Diskussion ist Kevins Job.</div></div>
+<div class="rule"><div class="rule-num">9</div><div class="rule-text"><strong>Volumen schlägt Glück.</strong> 60 Calls am Tag ist das Minimum.</div></div>
+<div class="rule"><div class="rule-num">10</div><div class="rule-text"><strong>Auswertung ist nicht optional.</strong> Jeder Call wird notiert. Jeder Termin dokumentiert. Wer nicht dokumentiert, verbessert sich nie.</div></div>
+
+</div><!-- /content -->
+</div><!-- /main -->
+
+<script>
+// Progress bar
+window.addEventListener('scroll',()=>{
+const h=document.documentElement;
+const pct=(h.scrollTop/(h.scrollHeight-h.clientHeight))*100;
+document.getElementById('progress').style.width=pct+'%';
+});
+// Active sidebar link
+const sections=document.querySelectorAll('h2[id]');
+const links=document.querySelectorAll('.sidebar-nav a');
+const obs=new IntersectionObserver(entries=>{
+entries.forEach(e=>{
+if(e.isIntersecting){
+links.forEach(l=>l.classList.remove('active'));
+const id=e.target.getAttribute('id');
+const link=document.querySelector(`.sidebar-nav a[href="#${id}"]`);
+if(link)link.classList.add('active');
+}
+});
+},{rootMargin:'-80px 0px -70% 0px'});
+sections.forEach(s=>obs.observe(s));
+</script>
+</body>
+</html>
