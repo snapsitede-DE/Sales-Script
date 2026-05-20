@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hand-off-Sheet — Setter zu Closer</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Marcellus&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  :root {
+    --bg: #060503; --surface: #0e0c08; --surface-2: #161410; --border: #2a2520;
+    --primary: #c49a2e; --light: #eed87a; --warm: #D4B896; --text: #e8e0d4;
+    --text-muted: #9a9080; --success: #4ade80; --warning: #f59e0b; --danger: #ef4444;
+    --radius: 12px; --gap: 20px;
+  }
+  body { background: var(--bg); color: var(--text); font-family: 'Inter', sans-serif; line-height: 1.7; padding: 40px 20px; max-width: 1080px; margin: 0 auto; }
+  h1, h2, h3, h4 { font-family: 'Marcellus', serif; color: var(--light); }
+  h1 { font-size: 2.4rem; margin-bottom: 8px; line-height: 1.2; }
+  h2 { font-size: 1.5rem; margin: 56px 0 16px; border-bottom: 1px solid var(--border); padding-bottom: 12px; display: flex; align-items: baseline; gap: 16px; }
+  h2 .num { font-family: 'JetBrains Mono', monospace; font-size: 0.85rem; color: var(--primary); font-weight: 600; letter-spacing: 2px; }
+  h3 { font-size: 1.1rem; margin: 28px 0 12px; color: var(--warm); }
+  h4 { font-size: 0.85rem; margin: 16px 0 8px; color: var(--primary); text-transform: uppercase; letter-spacing: 1.5px; font-family: 'Inter', sans-serif; font-weight: 600; }
+  p { margin-bottom: 14px; }
+  strong { color: var(--light); font-weight: 600; }
+
+  .subtitle { color: var(--primary); font-size: 0.95rem; font-weight: 500; letter-spacing: 3px; text-transform: uppercase; margin-bottom: 4px; }
+  .hero { text-align: center; padding: 60px 20px 50px; border-bottom: 1px solid var(--border); margin-bottom: 20px; }
+  .hero p.mission { max-width: 760px; margin: 24px auto 0; font-size: 1.05rem; color: var(--warm); }
+
+  .field-block { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 24px 28px; margin-bottom: 16px; }
+  .field-block .field-row { display: grid; grid-template-columns: 200px 1fr; gap: 16px; align-items: baseline; padding: 8px 0; border-bottom: 1px solid var(--border); }
+  .field-block .field-row:last-child { border-bottom: none; }
+  .field-label { color: var(--warm); font-weight: 500; font-size: 0.92rem; }
+  .field-input { color: var(--text-muted); font-family: 'JetBrains Mono', monospace; font-size: 0.9rem; min-height: 28px; padding: 4px 12px; background: var(--surface-2); border-radius: 6px; }
+
+  .checkbox-row { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 8px; }
+  .checkbox { display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; background: var(--surface-2); border-radius: 6px; font-size: 0.9rem; color: var(--text); }
+  .checkbox .box { width: 14px; height: 14px; border: 1.5px solid var(--text-muted); border-radius: 3px; display: inline-block; }
+  .checkbox.gastro .box, .checkbox.wellness .box { border-color: var(--primary); }
+
+  .why-box { background: linear-gradient(135deg, var(--surface), var(--surface-2)); border-left: 3px solid var(--primary); border-radius: 0 var(--radius) var(--radius) 0; padding: 18px 24px; margin: 12px 0 20px; font-size: 0.92rem; color: var(--warm); }
+  .why-box strong { color: var(--primary); display: block; margin-bottom: 4px; font-size: 0.78rem; letter-spacing: 1.5px; text-transform: uppercase; font-family: 'Inter', sans-serif; }
+
+  .difficulty-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; margin: 20px 0; }
+  @media (max-width: 700px) { .difficulty-grid { grid-template-columns: 1fr; } }
+  .difficulty-card { padding: 20px; border-radius: var(--radius); border: 1px solid var(--border); }
+  .difficulty-card.easy { background: rgba(74, 222, 128, 0.05); border-color: var(--success); }
+  .difficulty-card.medium { background: rgba(245, 158, 11, 0.05); border-color: var(--warning); }
+  .difficulty-card.schwer { background: rgba(239, 68, 68, 0.05); border-color: var(--danger); }
+  .difficulty-card h4 { font-family: 'Marcellus', serif; font-size: 1.2rem; text-transform: uppercase; letter-spacing: 2px; margin: 0 0 8px 0; }
+  .difficulty-card.easy h4 { color: var(--success); }
+  .difficulty-card.medium h4 { color: var(--warning); }
+  .difficulty-card.schwer h4 { color: var(--danger); }
+  .difficulty-card p { font-size: 0.88rem; color: var(--text-muted); margin: 0; line-height: 1.5; }
+  .difficulty-card .closer { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border); font-size: 0.82rem; color: var(--text); }
+
+  .objection-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 12px 0; }
+  @media (max-width: 700px) { .objection-grid { grid-template-columns: 1fr; } }
+
+  .example-real { background: var(--surface-2); border: 1px dashed var(--border); border-radius: var(--radius); padding: 24px 28px; margin: 24px 0; font-family: 'JetBrains Mono', monospace; font-size: 0.85rem; color: var(--warm); white-space: pre-line; line-height: 1.7; }
+
+  .review { background: rgba(245, 158, 11, 0.08); border: 1px dashed var(--warning); border-radius: var(--radius); padding: 14px 20px; margin: 16px 0; font-size: 0.88rem; color: var(--warning); }
+  .review strong { color: var(--warning); }
+
+  .quality-gate { background: var(--surface); border: 2px solid var(--primary); border-radius: var(--radius); padding: 24px 28px; margin: 32px 0; }
+  .quality-gate h3 { color: var(--primary); margin-top: 0; }
+
+  .toc { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 24px 28px; margin-bottom: 40px; }
+  .toc h3 { margin-top: 0; color: var(--primary); font-size: 0.9rem; text-transform: uppercase; letter-spacing: 2px; font-family: 'Inter', sans-serif; font-weight: 600; }
+  .toc ul { list-style: none; margin: 12px 0 0 0; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .toc li { margin: 0; }
+  .toc a { color: var(--text); text-decoration: none; font-size: 0.9rem; padding: 6px 0; display: block; transition: color 0.2s; }
+  .toc a:hover { color: var(--primary); }
+  .toc a .num { font-family: 'JetBrains Mono', monospace; color: var(--primary); margin-right: 10px; font-size: 0.8rem; }
+
+  hr { border: none; border-top: 1px solid var(--border); margin: 40px 0; }
+
+  .footer { margin-top: 80px; padding-top: 32px; border-top: 1px solid var(--border); color: var(--text-muted); font-size: 0.85rem; }
+  .footer code { background: var(--surface-2); padding: 2px 8px; border-radius: 4px; font-family: 'JetBrains Mono', monospace; color: var(--warm); font-size: 0.82rem; }
+
+  @media print {
+    body { background: white; color: black; padding: 20px; max-width: none; }
+    h1, h2, h3, h4 { color: black; }
+    .field-block, .difficulty-card, .quality-gate, .why-box { background: #fafafa; border-color: #ddd; }
+    .why-box { color: #666; }
+    .toc { display: none; }
+  }
+
+  @media (max-width: 700px) {
+    body { padding: 24px 16px; }
+    h1 { font-size: 1.8rem; }
+    h2 { font-size: 1.3rem; flex-wrap: wrap; }
+    .field-block .field-row { grid-template-columns: 1fr; gap: 4px; }
+    .toc ul { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="subtitle">SnapSite Cold-Call</div>
+  <h1>Hand-off-Sheet</h1>
+  <p class="mission">Setter fuellt direkt nach jedem Call aus, 30-60 Sekunden pro Lead. Closer (Hori, Kevin, Dennis) liest 5 Min vor Pitch. Schliesst die Discovery-Luecke zwischen Setting und Closing.</p>
+</div>
+
+<div class="toc">
+  <h3>Sheet-Struktur</h3>
+  <ul>
+    <li><a href="#warum"><span class="num">00</span>Warum existiert dieses Sheet</a></li>
+    <li><a href="#lead-basis"><span class="num">01</span>Lead-Basis</a></li>
+    <li><a href="#termin"><span class="num">02</span>Termin</a></li>
+    <li><a href="#pain"><span class="num">03</span>Pain (aus Block 2)</a></li>
+    <li><a href="#star"><span class="num">04</span>STAR-Antworten</a></li>
+    <li><a href="#authority"><span class="num">05</span>Authority</a></li>
+    <li><a href="#difficulty"><span class="num">06</span>Difficulty-Tag</a></li>
+    <li><a href="#objections"><span class="num">07</span>Objections im Call</a></li>
+    <li><a href="#prework"><span class="num">08</span>Pre-Work</a></li>
+    <li><a href="#referenz"><span class="num">09</span>Referenz-Phase-Flag</a></li>
+    <li><a href="#meta"><span class="num">10</span>Setter-Meta</a></li>
+    <li><a href="#beispiel"><span class="num">EX</span>Beispiel real</a></li>
+    <li><a href="#workflow"><span class="num">FLW</span>Workflow + Quality-Gate</a></li>
+  </ul>
+</div>
+
+<h2 id="warum"><span class="num">00</span> Warum existiert dieses Sheet</h2>
+
+<p>Aus Hori-Aussage in der Session am 30.04.2026: <em>„Closing safe wenn Termin steht. Aber Discovery fuehlt sich an wie Closing."</em></p>
+
+<p>Heisst — der Closer macht im Pitch nochmal die Discovery, weil Setter-Notizen fehlen. <strong>Pulver verbrennt.</strong> 10-15 Min vom Pitch gehen drauf, bevor der eigentliche Closing-Stoff kommt.</p>
+
+<p>Mit diesem Sheet:</p>
+<ul>
+  <li>Closer kennt vor dem Pitch: Pain, Zahlen, Trigger, Authority, Objections</li>
+  <li>Closer startet Pitch direkt mit „Sie haben Kevin gesagt dass [PAIN] das groesste Thema ist — schauen wir uns das jetzt konkret an"</li>
+  <li>Pitch verkuerzt sich um 10-15 Min, Close-Rate steigt</li>
+</ul>
+
+<div class="why-box"><strong>Hormozi-Trennung Setter / Closer</strong>Hormozi $100M Lead Nurture Playbook: Setter und Closer sind getrennte Rollen mit getrennten KPIs. Setter wird bewertet auf Show + Qualification. Closer auf Close-Rate. Hand-off-Sheet ist die operative Bruecke zwischen beiden.</div>
+
+<hr>
+
+<h2 id="lead-basis"><span class="num">01</span> Lead-Basis</h2>
+
+<p>Pflicht-Felder direkt aus dem Cold-Call. Apify-Liste liefert Firmenname und Telefon, Rest kommt aus dem Gespraech.</p>
+
+<div class="field-block">
+  <div class="field-row"><span class="field-label">Firma</span><span class="field-input">________________________________________</span></div>
+  <div class="field-row"><span class="field-label">Inhaber-Name</span><span class="field-input">________________________________________</span></div>
+  <div class="field-row"><span class="field-label">Telefon</span><span class="field-input">________________________________________</span></div>
+  <div class="field-row"><span class="field-label">Email</span><span class="field-input">________________________________________</span></div>
+  <div class="field-row"><span class="field-label">Webseite</span><span class="field-input">________________________________________</span></div>
+  <div class="field-row"><span class="field-label">Region / Ort</span><span class="field-input">________________________________________</span></div>
+  <div class="field-row"><span class="field-label">Branche</span>
+    <span>
+      <span class="checkbox gastro"><span class="box"></span> Gastro</span>
+      <span class="checkbox wellness"><span class="box"></span> Premium-Wellness</span>
+    </span>
+  </div>
+</div>
+
+<div class="why-box"><strong>Closer braucht das fuer</strong>Pitch-Personalisierung („Familie Berger, ich habe mir Hotel Adler kurz angeschaut — Sie sind in Klagenfurt, das ist wichtig wenn wir ueber lokale SEO sprechen") + saubere CRM-Anlage.</div>
+
+<hr>
+
+<h2 id="termin"><span class="num">02</span> Termin</h2>
+
+<p>Der gebuchte Pitch-Termin. Closer-Routing wird hier gesetzt — basiert auf Difficulty-Tag (siehe unten).</p>
+
+<div class="field-block">
+  <div class="field-row"><span class="field-label">Datum</span><span class="field-input">________________________________________</span></div>
+  <div class="field-row"><span class="field-label">Uhrzeit</span><span class="field-input">________________________________________</span></div>
+  <div class="field-row"><span class="field-label">Format</span>
+    <span>
+      <span class="checkbox"><span class="box"></span> Zoom</span>
+      <span class="checkbox"><span class="box"></span> Telefon</span>
+    </span>
+  </div>
+  <div class="field-row"><span class="field-label">Closer</span>
+    <span>
+      <span class="checkbox"><span class="box"></span> Hori</span>
+      <span class="checkbox"><span class="box"></span> Kevin</span>
+      <span class="checkbox"><span class="box"></span> Dennis</span>
+    </span>
+  </div>
+  <div class="field-row"><span class="field-label">24h-Pre-Frame</span><span class="field-input">geschickt am _____________ um ____________</span></div>
+</div>
+
+<div class="why-box"><strong>72-Stunden-Regel</strong>Hormozi Lead Nurture S. 472: Termine die mehr als 72h in der Zukunft liegen, haben Show-Rates unter 50%. Wenn Datum &gt;72h: Setter-Notiz „Termin spaet — extra Pre-Frame-Reminder 48h vorher senden".</div>
+
+<hr>
+
+<h2 id="pain"><span class="num">03</span> Pain (aus Block 2 des Setting-Calls)</h2>
+
+<p>Welche der drei Pain-Anker hat genickt? Plus die eigene Pain-Aussage des Leads — wortwoertlich.</p>
+
+<div class="field-block">
+  <h4>Genickt bei</h4>
+  <div class="checkbox-row">
+    <span class="checkbox"><span class="box"></span> Pain 1</span>
+    <span class="checkbox"><span class="box"></span> Pain 2</span>
+    <span class="checkbox"><span class="box"></span> Pain 3</span>
+  </div>
+  <div class="field-row" style="margin-top: 16px;"><span class="field-label">Eigene Pain-Aussage<br>des Leads (woertlich)</span><span class="field-input" style="min-height: 80px;">________________________________________
+________________________________________
+________________________________________</span></div>
+</div>
+
+<div class="why-box"><strong>Wortwoertliches Zitat ist Gold</strong>Closer kann im Pitch direkt zitieren: „Sie haben Kevin gesagt: ‚Wir haben fuenf Gaeste an die Konkurrenz verloren weil die online buchen konnten.' Das ist genau das Problem das wir loesen — und so loesen wir es: ..."</div>
+
+<hr>
+
+<h2 id="star"><span class="num">04</span> STAR-Antworten (Block 3 des Setting-Calls)</h2>
+
+<h3>S — Situation</h3>
+<div class="field-block">
+  <div class="field-row"><span class="field-label">Web-Anfragen / Reservierungen pro Woche aktuell</span><span class="field-input">________________________________________</span></div>
+  <div class="field-row"><span class="field-label">Lead kennt Zahl?</span>
+    <span>
+      <span class="checkbox"><span class="box"></span> ja, exakt</span>
+      <span class="checkbox"><span class="box"></span> schaetzt</span>
+      <span class="checkbox"><span class="box"></span> weiss nicht</span>
+    </span>
+  </div>
+</div>
+
+<h3>T — Trigger-Event (was hat sich veraendert)</h3>
+<div class="field-block">
+  <div class="field-row"><span class="field-label">Trigger-Event</span><span class="field-input" style="min-height: 50px;">________________________________________
+________________________________________</span></div>
+  <div class="field-row"><span class="field-label">Dringlichkeit</span>
+    <span>
+      <span class="checkbox"><span class="box"></span> hoch (klarer Trigger)</span>
+      <span class="checkbox"><span class="box"></span> mittel</span>
+      <span class="checkbox"><span class="box"></span> niedrig (kein Trigger)</span>
+    </span>
+  </div>
+</div>
+
+<div class="why-box"><strong>Trigger-Event</strong>Konkretes Ereignis was den Lead jetzt zum Thema bringt: Saison-Beginn, Konkurrenz-Druck, verlorener Kunde, Foerder-Frist. Closer kann das im Pitch als Dringlichkeits-Anker nutzen: „Sie haben gesagt die Saison startet im Mai — was passiert wenn die Webseite bis dahin noch nicht steht?"</div>
+
+<hr>
+
+<h2 id="authority"><span class="num">05</span> Authority (Block 3 — A-Frage)</h2>
+
+<div class="field-block">
+  <div class="checkbox-row">
+    <span class="checkbox"><span class="box"></span> alleinig entscheidend</span>
+    <span class="checkbox"><span class="box"></span> mit Partner / Ehefrau (kommt: ja / nein)</span>
+    <span class="checkbox"><span class="box"></span> mit 2. Geschaeftsfuehrer (kommt: ja / nein)</span>
+  </div>
+  <div class="field-row" style="margin-top: 16px;"><span class="field-label">Notiz zur Authority</span><span class="field-input" style="min-height: 50px;">________________________________________
+________________________________________</span></div>
+</div>
+
+<div class="why-box"><strong>Wenn Partner mitkommt</strong>Closer muss von Anfang an beide ansprechen. Partner-Objection im Pitch („muss mit ihm sprechen") wird vermieden, weil er schon im Termin ist.</div>
+
+<hr>
+
+<h2 id="difficulty"><span class="num">06</span> Difficulty-Tag (Setter-Einschaetzung)</h2>
+
+<p>Setter taggt nach Bauchgefuehl + Datenlage. Bestimmt Closer-Routing automatisch.</p>
+
+<div class="difficulty-grid">
+  <div class="difficulty-card easy">
+    <h4>Easy</h4>
+    <p>Lead kennt Zahlen exakt. Klarer Trigger-Event. Alleinig entscheidend. Nickt offen, lacht, gibt eigene Pain-Aussagen. Keine Objections oder leicht abgewendet.</p>
+    <div class="closer">→ Kevin / Dennis</div>
+  </div>
+  <div class="difficulty-card medium">
+    <h4>Medium</h4>
+    <p>Lead schaetzt Zahlen. Trigger okay aber nicht brennend. Alleinig oder mit Partner. Ein bis zwei Objections, aber loesbar.</p>
+    <div class="closer">→ Kevin / Dennis</div>
+  </div>
+  <div class="difficulty-card schwer">
+    <h4>Schwer</h4>
+    <p>Lead kennt nichts. Kein Trigger. Mehrere Entscheider. Skeptisch oder schlechte Vorerfahrung mit Agentur. 3+ Objections im Setting-Call.</p>
+    <div class="closer">→ Hori</div>
+  </div>
+</div>
+
+<div class="why-box"><strong>Routing-Logik</strong>Hori uebernimmt schwere Leads, weil er die Tiefen-Discovery + Closing-Reframes (Worker-vs-Entrepreneur, Phil-Knight-Resourcefulness, etc.) am besten faehrt. Easy/Medium-Leads gehen an Kevin und Dennis zum Skill-Aufbau.</div>
+
+<hr>
+
+<h2 id="objections"><span class="num">07</span> Objections waehrend des Setting-Calls</h2>
+
+<p>Welche Einwaende kamen? Welcher Reframe wurde benutzt? Liefert Closer Vorwarnung.</p>
+
+<div class="field-block">
+  <h4>Einwaende waehrend Call</h4>
+  <div class="objection-grid">
+    <span class="checkbox"><span class="box"></span> E1: Schicken Sie was zu</span>
+    <span class="checkbox"><span class="box"></span> E2: Was kostet das</span>
+    <span class="checkbox"><span class="box"></span> E3: Wir machen das selbst</span>
+    <span class="checkbox"><span class="box"></span> E4: Keine Zeit</span>
+    <span class="checkbox"><span class="box"></span> E5: Wann/Dann (Saison rum etc.)</span>
+    <span class="checkbox"><span class="box"></span> E6: Mit Partner sprechen</span>
+    <span class="checkbox"><span class="box"></span> E7: Muss nachdenken</span>
+    <span class="checkbox"><span class="box"></span> Andere</span>
+  </div>
+  <div class="field-row" style="margin-top: 20px;"><span class="field-label">Setter-Notiz fuer Closer<br>(was sollte Hori / Kevin<br>im Pitch beachten)</span><span class="field-input" style="min-height: 80px;">________________________________________
+________________________________________
+________________________________________</span></div>
+</div>
+
+<div class="why-box"><strong>Closer-Strategie</strong>Wer im Setting schon E2 (Preis) gestellt hat, wird im Pitch wieder dort sein — Closer baut den Pitch um die Worker-vs-Entrepreneur-Reframe (Hormozi $15K-Dialog). Wer E6 (Partner) hatte, bekommt extra Identity-Frame. Vorwarnung ist halbe Schlacht.</div>
+
+<hr>
+
+<h2 id="prework"><span class="num">08</span> Pre-Work fuer den Lead</h2>
+
+<p>Was bringt Lead zum Termin mit? Setter sagt das in Block 7. Closer kann ohne Pre-Work nicht in 15 Min liefern.</p>
+
+<div class="field-block">
+  <div class="checkbox-row">
+    <span class="checkbox"><span class="box"></span> Login Webseite</span>
+    <span class="checkbox"><span class="box"></span> Login Buchungssystem (Wellness)</span>
+    <span class="checkbox"><span class="box"></span> Wochen-Reservierungs-Zahl (Gastro)</span>
+    <span class="checkbox"><span class="box"></span> Auslastungs-Daten letzte 4 Wo (Wellness)</span>
+    <span class="checkbox"><span class="box"></span> Anderes</span>
+  </div>
+  <div class="field-row" style="margin-top: 16px;"><span class="field-label">Anderes / Detail</span><span class="field-input">________________________________________</span></div>
+</div>
+
+<hr>
+
+<h2 id="referenz"><span class="num">09</span> Referenz-Phase-Flag</h2>
+
+<p>Hat der Setter den Block 5 (Referenz-Hammer) genutzt? Wenn ja: Closer muss klaeren wie viel uebernommen wird.</p>
+
+<div class="field-block">
+  <div class="checkbox-row">
+    <span class="checkbox"><span class="box"></span> Block 5 GENUTZT — Lead erwartet Kosten-Uebernahme</span>
+    <span class="checkbox"><span class="box"></span> Block 5 NICHT GENUTZT — Standard-Pitch ohne Referenz-Erwartung</span>
+  </div>
+</div>
+
+<div class="why-box"><strong>Vorsicht im Pitch</strong>Wenn Block 5 genutzt: Closer MUSS im Pitch klaeren wie genau das aussieht. „Grosser Teil" ist nicht „komplett". Foerder-Sync (Petra-Style) oder Cashflow-Raten (Heidekrug-Style) als Operationalisierung.</div>
+
+<div class="review"><strong>HORI REVIEW:</strong> Nur ankreuzen wenn Referenz-Phase aktuell real ist. Wenn nicht, Block 5 im Skript ueberhaupt nicht nutzen.</div>
+
+<hr>
+
+<h2 id="meta"><span class="num">10</span> Setter-Meta</h2>
+
+<div class="field-block">
+  <div class="field-row"><span class="field-label">Setter</span>
+    <span>
+      <span class="checkbox"><span class="box"></span> Kevin</span>
+      <span class="checkbox"><span class="box"></span> Dennis</span>
+    </span>
+  </div>
+  <div class="field-row"><span class="field-label">Call-Dauer</span><span class="field-input">_______ Min _______ Sek</span></div>
+  <div class="field-row"><span class="field-label">Datum / Uhrzeit Call</span><span class="field-input">________________________________________</span></div>
+</div>
+
+<hr>
+
+<h2 id="beispiel"><span class="num">EX</span> Beispiel: real ausgefuelltes Sheet</h2>
+
+<p>So sieht ein vollstaendig ausgefuelltes Sheet aus. (Fiktional, zur Orientierung.)</p>
+
+<div class="example-real">LEAD-BASIS
+  Firma:                Hotel Adler Klagenfurt
+  Inhaber-Name:         Familie Berger
+  Telefon:              +43 XXX XXX
+  Email:                info@hotel-adler.at
+  Webseite:             hotel-adler.at
+  Branche:              [X] Gastro
+  Region/Ort:           Klagenfurt, Kaernten
+
+TERMIN
+  Datum:                03.05.2026
+  Uhrzeit:              14:00
+  Format:               [X] Zoom
+  Closer:               [X] Kevin (Easy-Tag)
+  24h-Pre-Frame:        zu schicken am 02.05. 14:00
+
+PAIN (Block 2)
+  [X] Pain 1: PDF-Karte aus 2018, kein Online-Reservierungs-Tool
+  [ ] Pain 2: OpenTable-Gebuehren
+  [X] Pain 3: Insta-Account tot
+
+  Eigene Pain-Aussage:
+  „Wir haben letzte Woche fuenf Gaeste an die Konkurrenz verloren weil
+   die ueber Google direkt buchen konnten und wir nur ein Telefon
+   anbieten."
+
+S — SITUATION
+  Web-Reservierungen aktuell:  ca. 4-6 pro Woche
+  Lead kennt Zahl?             [X] schaetzt
+
+T — TRIGGER-EVENT
+  Trigger:                     Saison startet Mai, Konkurrenz hat
+                               neue Webseite gemacht
+  Dringlichkeit:               [X] hoch
+
+A — AUTHORITY
+  [X] alleinig entscheidend (Vater Berger)
+
+DIFFICULTY-TAG:                   [X] EASY
+
+OBJECTIONS:
+  [X] E2: Was kostet das (mit Doctor-Reframe abgewendet)
+
+  Setter-Notiz fuer Closer:
+  Lead hat zwei Mal nach Preis gefragt. Erwartet konkrete Zahl im
+  Termin. Hat selbst gesagt „wir koennen vier-stellig investieren".
+  Pre-Frame fuer 2,5-3,5k Range. Worker-Entrepreneur-Reframe vermutlich
+  unnoetig — Lead ist Entrepreneur-Typ.
+
+PRE-WORK:
+  [X] Login Webseite
+  [X] Wochen-Reservierungs-Zahl (Gastro)
+
+REFERENZ-PHASE-FLAG:
+  [X] Block 5 GENUTZT
+      → Vater Berger erwartet, dass grosser Teil uebernommen wird
+      → Closer muss klaeren: Foerder-Sync moeglich? Cashflow-Raten?
+
+Setter:                [X] Kevin
+Call-Dauer:            4 Min 40 Sek
+Datum/Uhrzeit Call:    30.04.2026, 11:23</div>
+
+<hr>
+
+<h2 id="workflow"><span class="num">FLW</span> Workflow + Quality-Gate</h2>
+
+<h3>Workflow</h3>
+<ol style="margin-left: 24px;">
+  <li><strong>Direkt nach Block 7 (Hand-off im Cold-Call):</strong> Setter fuellt Sheet aus. 30-60 Sek, bevor naechster Lead gewaehlt wird.</li>
+  <li><strong>Sheet ablegen:</strong> CRM-Eintrag oder Slack-Channel #pitch-leads.</li>
+  <li><strong>Closer liest Sheet 5 Min vor dem Pitch.</strong> Markiert sich Pain-Aussage und Difficulty-Tag.</li>
+  <li><strong>Closer baut Pitch um die genannten Pains und Trigger-Events herum</strong> — kein generischer Pitch.</li>
+  <li><strong>Nach Pitch:</strong> Closer notiert ins selbe Sheet: Close-Status (zugesagt / Bedenkzeit / abgelehnt) + ein Lerning fuer Setter-Coaching.</li>
+</ol>
+
+<div class="quality-gate">
+  <h3>Quality-Gate fuer Setter</h3>
+  <p>Setter-Bonus / Provision wird nur ausgezahlt fuer Termine bei denen das Sheet <strong>vollstaendig</strong> ausgefuellt ist.</p>
+  <p>Wenn Felder leer (z.B. „weiss nicht" durchgehend, keine Pain-Aussage, keine S/T-Antworten), zaehlt der Termin als <strong>nicht qualifiziert</strong> — Termin-Buchung okay, aber kein Bonus.</p>
+  <div class="review" style="margin-top: 16px;"><strong>HORI REVIEW:</strong> Quality-Gate-Regel mit Provisions-Modell abstimmen. Aktuell zahlt jeder sein eigenes Geld → Quality-Gate vorerst informell. Sobald Festgehalt-Setter-Setup steht, Sheet-Vollstaendigkeit zur Bonus-Trigger-Bedingung machen.</div>
+</div>
+
+<div class="footer">
+  <p><strong>Datei:</strong> <code>output/scripts/setting-script-v1-handoff.html</code></p>
+  <p><strong>Begleit-Files:</strong> <code>setting-script-v1.md</code> · <code>setting-script-v1.html</code> · <code>setting-script-v1-cheatsheet.md</code> · <code>setting-script-v1-objections.md</code></p>
+  <p><strong>Quellen:</strong> Hormozi $100M Lead Nurture Playbook (Setter-Closer-Trennung, BAMFAM, 72h-Regel) · Philip/DXR Mastermind R-028 (Setter-Closer-Architektur, Quality-Gate-Logik) · CLOZE-Framework R-Block (Reinforce Decision)</p>
+  <p style="margin-top: 16px; font-style: italic;">Stand 2026-04-30 — Version 1, Status draft. Hand-off-Sheet entstand aus Hori-Insight: „Closing safe wenn Termin steht, aber Discovery fuehlt sich wie Closing an."</p>
+</div>
+
+</body>
+</html>

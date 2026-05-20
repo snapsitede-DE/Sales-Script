@@ -1,0 +1,1091 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Setting-Script v1 — SnapSite Cold-Call Master</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Marcellus&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  :root {
+    --bg: #060503; --surface: #0e0c08; --surface-2: #161410; --border: #2a2520;
+    --primary: #c49a2e; --light: #eed87a; --warm: #D4B896; --text: #e8e0d4;
+    --text-muted: #9a9080; --success: #4ade80; --warning: #f59e0b; --danger: #ef4444;
+    --circumstance: #4ade80; --other: #f59e0b; --self: #ef4444;
+    --radius: 12px; --gap: 20px;
+  }
+  body { background: var(--bg); color: var(--text); font-family: 'Inter', sans-serif; line-height: 1.7; }
+  .container { max-width: 1080px; margin: 0 auto; padding: 40px 24px 80px; }
+  h1, h2, h3, h4 { font-family: 'Marcellus', serif; color: var(--light); }
+  h1 { font-size: 2.6rem; margin-bottom: 8px; line-height: 1.15; }
+  h2 { font-size: 1.7rem; margin: 64px 0 24px; padding-bottom: 14px; border-bottom: 1px solid var(--border); display: flex; align-items: baseline; gap: 18px; flex-wrap: wrap; }
+  h2 .num { font-family: 'JetBrains Mono', monospace; font-size: 0.92rem; color: var(--primary); font-weight: 600; letter-spacing: 2px; }
+  h2 .time { margin-left: auto; font-family: 'JetBrains Mono', monospace; font-size: 0.85rem; color: var(--text-muted); font-weight: 400; }
+  h3 { font-size: 1.25rem; margin: 32px 0 14px; color: var(--warm); }
+  h4 { font-size: 1rem; margin: 20px 0 8px; color: var(--primary); text-transform: uppercase; letter-spacing: 1.5px; font-family: 'Inter', sans-serif; font-weight: 600; }
+  p { margin-bottom: 14px; }
+  strong { color: var(--light); font-weight: 600; }
+  em { color: var(--warm); font-style: italic; }
+  ul, ol { margin: 12px 0 16px 24px; }
+  ul li, ol li { margin-bottom: 8px; }
+  code { background: var(--surface-2); padding: 2px 8px; border-radius: 4px; font-family: 'JetBrains Mono', monospace; color: var(--warm); font-size: 0.88rem; }
+
+  /* HERO */
+  .hero { text-align: center; padding: 60px 20px 50px; border-bottom: 1px solid var(--border); margin-bottom: 30px; }
+  .subtitle { color: var(--primary); font-size: 0.95rem; font-weight: 500; letter-spacing: 3px; text-transform: uppercase; margin-bottom: 8px; }
+  .hero p.mission { max-width: 760px; margin: 24px auto 0; font-size: 1.05rem; color: var(--warm); line-height: 1.65; }
+  .badges { margin-top: 20px; display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; }
+  .badge { display: inline-block; background: var(--primary); color: var(--bg); font-weight: 700; font-size: 0.78rem; padding: 6px 14px; border-radius: 16px; letter-spacing: 1.2px; }
+  .badge.ghost { background: var(--surface-2); color: var(--warm); border: 1px solid var(--border); }
+  .badge.draft { background: var(--surface-2); color: var(--warning); border: 1px solid var(--warning); }
+
+  /* FRAMEWORKS-BOX */
+  .frameworks { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 24px 32px; margin-bottom: 40px; }
+  .frameworks h3 { margin: 0 0 14px 0; color: var(--primary); font-size: 0.85rem; text-transform: uppercase; letter-spacing: 2px; font-family: 'Inter', sans-serif; font-weight: 600; }
+  .frameworks ul { margin: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+  .frameworks li { font-size: 0.92rem; padding: 0; margin: 0; line-height: 1.55; }
+  .frameworks li strong { color: var(--warm); }
+
+  /* TOC sticky */
+  .toc { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 24px 28px; margin-bottom: 48px; }
+  .toc h3 { margin-top: 0; color: var(--primary); font-size: 0.85rem; text-transform: uppercase; letter-spacing: 2px; font-family: 'Inter', sans-serif; font-weight: 600; }
+  .toc ul { list-style: none; margin: 14px 0 0 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 4px; }
+  .toc li { margin: 0; }
+  .toc a { color: var(--text); text-decoration: none; font-size: 0.9rem; padding: 6px 0; display: block; transition: color 0.15s; }
+  .toc a:hover { color: var(--primary); }
+  .toc a .num { font-family: 'JetBrains Mono', monospace; color: var(--primary); margin-right: 10px; font-size: 0.78rem; font-weight: 600; }
+
+  /* QUOTES — wortwörtlich auswendig zu lernen */
+  .quote {
+    background: var(--surface);
+    border-left: 3px solid var(--primary);
+    border-radius: 0 var(--radius) var(--radius) 0;
+    padding: 22px 28px;
+    margin: 14px 0 18px;
+    font-family: 'Marcellus', serif;
+    font-size: 1.18rem;
+    color: var(--light);
+    line-height: 1.55;
+  }
+  .quote.alt { border-left-color: var(--warm); font-size: 1.05rem; color: var(--warm); }
+  .quote .var { color: var(--primary); font-family: 'JetBrains Mono', monospace; font-size: 0.92rem; padding: 1px 6px; background: rgba(196, 154, 46, 0.1); border-radius: 4px; font-weight: 500; }
+
+  /* REAKTIONS-BOXEN */
+  .reaction-box { background: var(--surface-2); border-radius: var(--radius); padding: 18px 24px; margin: 12px 0 18px; }
+  .reaction-box h4 { margin-top: 0; color: var(--text-muted); font-size: 0.78rem; }
+  .reaction-box ul { margin: 6px 0 0 22px; }
+  .reaction-box li { font-size: 0.94rem; color: var(--text-muted); margin-bottom: 6px; }
+  .reaction-box li strong { color: var(--text); }
+
+  /* PAIN-CARDS */
+  .pain-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 22px 26px;
+    margin-bottom: 14px;
+  }
+  .pain-card h4 { margin: 0 0 12px 0; }
+  .pain-card ol { margin: 0 0 0 22px; }
+  .pain-card ol li { margin-bottom: 6px; color: var(--text); font-size: 0.95rem; }
+
+  /* WHY-BOX */
+  .why {
+    background: linear-gradient(135deg, var(--surface), var(--surface-2));
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px 24px;
+    margin: 18px 0;
+    font-size: 0.93rem;
+    color: var(--warm);
+    line-height: 1.6;
+  }
+  .why strong { color: var(--primary); display: block; margin-bottom: 4px; font-size: 0.78rem; letter-spacing: 1.5px; text-transform: uppercase; font-family: 'Inter', sans-serif; font-weight: 600; }
+
+  /* HORI REVIEW */
+  .review {
+    background: rgba(245, 158, 11, 0.08);
+    border: 1px dashed var(--warning);
+    border-radius: var(--radius);
+    padding: 14px 22px;
+    margin: 16px 0;
+    font-size: 0.88rem;
+    color: var(--warning);
+  }
+  .review strong { color: var(--warning); }
+
+  /* STAR-Block-Layout */
+  .star-grid {
+    display: grid;
+    grid-template-columns: 90px 1fr;
+    gap: 24px;
+    align-items: start;
+    margin: 24px 0;
+    padding: 24px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .star-grid:last-of-type { border-bottom: none; }
+  .star-letter {
+    font-family: 'Marcellus', serif;
+    font-size: 4.2rem;
+    color: var(--primary);
+    line-height: 1;
+    text-align: center;
+    font-weight: 700;
+  }
+  .star-letter .label {
+    display: block;
+    font-family: 'Inter', sans-serif;
+    font-size: 0.7rem;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    font-weight: 600;
+    margin-top: 6px;
+  }
+  .star-grid .small {
+    font-size: 0.92rem;
+    color: var(--text-muted);
+    margin-top: 8px;
+    line-height: 1.6;
+  }
+  .star-grid .small strong { color: var(--text); }
+
+  /* WALK-AWAY-Branchen */
+  .branch {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--danger);
+    border-radius: 0 var(--radius) var(--radius) 0;
+    padding: 22px 28px;
+    margin-bottom: 16px;
+  }
+  .branch h3 {
+    color: var(--danger);
+    margin-top: 0;
+    margin-bottom: 8px;
+    font-size: 0.95rem;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    font-family: 'Inter', sans-serif;
+    font-weight: 600;
+  }
+  .branch p.note {
+    font-size: 0.88rem;
+    color: var(--text-muted);
+    margin-top: 8px;
+  }
+
+  /* VERBOTEN-Box */
+  .verboten {
+    background: var(--surface-2);
+    border-left: 3px solid var(--danger);
+    border-radius: 0 var(--radius) var(--radius) 0;
+    padding: 24px 30px;
+    margin: 24px 0;
+  }
+  .verboten h3 { color: var(--danger); margin-top: 0; }
+  .verboten ul { margin: 12px 0 0 24px; }
+  .verboten li { color: var(--text); margin-bottom: 6px; font-size: 0.95rem; }
+
+  /* BONUS-RULES-Box */
+  .bonus {
+    background: var(--surface);
+    border-left: 3px solid var(--warm);
+    border-radius: 0 var(--radius) var(--radius) 0;
+    padding: 24px 30px;
+    margin: 24px 0;
+  }
+  .bonus h3 { color: var(--warm); margin-top: 0; }
+  .bonus ul { margin: 12px 0 0 24px; }
+  .bonus li { color: var(--text); margin-bottom: 8px; font-size: 0.95rem; }
+
+  /* TONALITAET */
+  .tonality {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 24px 30px;
+    margin: 20px 0;
+  }
+  .tonality h4 { margin-top: 0; }
+  .tonality p { margin: 8px 0; font-size: 0.95rem; }
+
+  /* PRE-FRAME-WhatsApp-Box */
+  .preframe-box {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 24px 28px;
+    margin: 20px 0;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.9rem;
+    color: var(--warm);
+    white-space: pre-line;
+    line-height: 1.85;
+  }
+
+  /* OBJECTION-CARDS */
+  .objection-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 26px 30px;
+    margin-bottom: 24px;
+    border-left: 4px solid var(--primary);
+  }
+  .objection-card.circumstance { border-left-color: var(--circumstance); }
+  .objection-card.other { border-left-color: var(--other); }
+  .objection-card.self { border-left-color: var(--self); }
+  .objection-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 14px;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .objection-header .id {
+    font-family: 'JetBrains Mono', monospace;
+    color: var(--primary);
+    font-size: 0.78rem;
+    letter-spacing: 2px;
+    font-weight: 600;
+  }
+  .objection-header h3 {
+    font-family: 'Marcellus', serif;
+    color: var(--light);
+    font-size: 1.3rem;
+    margin: 4px 0 0 0;
+  }
+  .power-blame {
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 12px;
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    font-weight: 600;
+    font-family: 'JetBrains Mono', monospace;
+    align-self: center;
+  }
+  .power-blame.circumstance { background: rgba(74, 222, 128, 0.1); color: var(--circumstance); border: 1px solid var(--circumstance); }
+  .power-blame.other { background: rgba(245, 158, 11, 0.1); color: var(--other); border: 1px solid var(--other); }
+  .power-blame.self { background: rgba(239, 68, 68, 0.1); color: var(--self); border: 1px solid var(--self); }
+  .lead-says {
+    background: var(--surface-2);
+    border-radius: 6px;
+    padding: 10px 16px;
+    margin: 10px 0 12px;
+    font-size: 0.88rem;
+    color: var(--text-muted);
+    font-style: italic;
+  }
+  .lead-says strong { color: var(--warm); font-style: normal; }
+  .discipline {
+    background: rgba(239, 68, 68, 0.05);
+    border-radius: 6px;
+    padding: 12px 18px;
+    margin-top: 14px;
+    font-size: 0.88rem;
+  }
+  .discipline strong { color: var(--danger); }
+  .discipline ul { margin: 4px 0 0 20px; }
+  .discipline ul li { color: var(--text); margin-bottom: 4px; font-size: 0.88rem; }
+  .branch-list { margin: 10px 0 8px 22px; }
+  .branch-list li { font-size: 0.92rem; margin-bottom: 6px; color: var(--text); }
+  .branch-list li strong { color: var(--warm); }
+
+  /* HAND-OFF-SHEET */
+  .field-block { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 22px 28px; margin-bottom: 14px; }
+  .field-row { display: grid; grid-template-columns: 200px 1fr; gap: 16px; align-items: baseline; padding: 8px 0; border-bottom: 1px solid var(--border); }
+  .field-row:last-child { border-bottom: none; }
+  .field-label { color: var(--warm); font-weight: 500; font-size: 0.92rem; }
+  .field-input { color: var(--text-muted); font-family: 'JetBrains Mono', monospace; font-size: 0.88rem; min-height: 26px; padding: 4px 12px; background: var(--surface-2); border-radius: 6px; }
+  .checkbox-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 6px; }
+  .checkbox { display: inline-flex; align-items: center; gap: 8px; padding: 7px 13px; background: var(--surface-2); border-radius: 6px; font-size: 0.88rem; color: var(--text); }
+  .checkbox .box { width: 14px; height: 14px; border: 1.5px solid var(--text-muted); border-radius: 3px; display: inline-block; }
+  .difficulty-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; margin: 18px 0; }
+  @media (max-width: 700px) { .difficulty-grid { grid-template-columns: 1fr; } }
+  .difficulty-card { padding: 18px 20px; border-radius: var(--radius); border: 1px solid var(--border); }
+  .difficulty-card.easy { background: rgba(74, 222, 128, 0.05); border-color: var(--success); }
+  .difficulty-card.medium { background: rgba(245, 158, 11, 0.05); border-color: var(--warning); }
+  .difficulty-card.schwer { background: rgba(239, 68, 68, 0.05); border-color: var(--danger); }
+  .difficulty-card h4 { font-family: 'Marcellus', serif; font-size: 1.15rem; text-transform: uppercase; letter-spacing: 2px; margin: 0 0 8px 0; }
+  .difficulty-card.easy h4 { color: var(--success); }
+  .difficulty-card.medium h4 { color: var(--warning); }
+  .difficulty-card.schwer h4 { color: var(--danger); }
+  .difficulty-card p { font-size: 0.85rem; color: var(--text-muted); margin: 0; line-height: 1.5; }
+  .difficulty-card .closer { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border); font-size: 0.78rem; color: var(--text); }
+
+  hr { border: none; border-top: 1px solid var(--border); margin: 50px 0; }
+
+  /* FOOTER */
+  .footer { margin-top: 80px; padding-top: 32px; border-top: 1px solid var(--border); color: var(--text-muted); font-size: 0.85rem; }
+  .footer h3 { color: var(--warm); margin-top: 16px; font-size: 0.92rem; }
+  .footer ul { margin: 8px 0 0 22px; }
+  .footer li { font-size: 0.85rem; margin-bottom: 4px; }
+
+  @media (max-width: 768px) {
+    .container { padding: 24px 16px 60px; }
+    h1 { font-size: 1.9rem; }
+    h2 { font-size: 1.35rem; }
+    .quote { font-size: 1rem; padding: 18px 20px; }
+    .star-grid { grid-template-columns: 1fr; }
+    .star-letter { font-size: 2.6rem; text-align: left; }
+    .toc ul { grid-template-columns: 1fr; }
+    .field-row { grid-template-columns: 1fr; gap: 4px; }
+  }
+
+  @media print {
+    body { background: white; color: black; }
+    .container { max-width: none; padding: 16px; }
+    h1, h2, h3, h4 { color: black; }
+    .quote { background: #f8f5ee; color: black; border-left: 3px solid #c49a2e; }
+    .why, .reaction-box, .branch, .verboten, .bonus, .pain-card, .tonality, .objection-card, .field-block { background: #fafafa; border-color: #ddd; }
+    .toc { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+<div class="hero">
+  <div class="subtitle">SnapSite Cold-Call · Master</div>
+  <h1>Setting-Script v1</h1>
+  <p class="mission">Wortwoertlich auswendig zu lernen. Hormozi-Patterns + CLOZE-Framework + Belfort-Tonalitaet + Reddit-Threat-Assessment. 5 bis 7 Minuten Cold-Call. Variable Slots in eckigen Klammern aus Pre-Call-Research fuellen. Setter pitcht nicht, Setter delegiert.</p>
+  <div class="badges">
+    <span class="badge">5–7 MIN COLD CALL</span>
+    <span class="badge ghost">SOUVERAEN-ENTHUSIASTISCH</span>
+    <span class="badge ghost">KEIN PREIS · KEINE DEMO · KEIN PITCH</span>
+    <span class="badge" style="background: var(--success); color: var(--bg);">v1.0 TEAM-READY</span>
+  </div>
+  <p style="margin-top: 16px; font-size: 0.88rem; color: var(--text-muted);">Released 2026-04-30 · Onboarding-Plan: <code style="background: var(--surface-2); padding: 2px 6px; border-radius: 4px; color: var(--warm); font-family: 'JetBrains Mono', monospace;">setting-script-v1-onboarding.md</code> · Pending Hori-Reviews: Pain-Bibliothek, Referenz-Hammer (siehe README.md)</p>
+</div>
+
+<div class="frameworks">
+  <h3>Frameworks im Skript</h3>
+  <ul>
+    <li><strong>CLOZE</strong> — Clarify, Label, Overview, Sell, Explain, Reinforce als Backbone</li>
+    <li><strong>Hormozi-Reframes</strong> — wortwoertliche Patterns aus Lead Nurture + Closing</li>
+    <li><strong>Belfort 3-10s</strong> — Trust Salesperson + Product + Company als Conversion-Ziel</li>
+    <li><strong>Threat-Assessment</strong> — erste 30 Sek = Permission + Pattern + Check + Exit</li>
+  </ul>
+</div>
+
+<div class="toc">
+  <h3>Inhalt</h3>
+  <ul>
+    <li><a href="#pre"><span class="num">PRE</span>Pre-Call-Research</a></li>
+    <li><a href="#block-1"><span class="num">01</span>Opening Disarmer</a></li>
+    <li><a href="#block-2"><span class="num">02</span>Honesty + Pain-Drop</a></li>
+    <li><a href="#block-3"><span class="num">03</span>Mini-STAR</a></li>
+    <li><a href="#block-4"><span class="num">04</span>Pain-Cycle + Mirror</a></li>
+    <li><a href="#block-5"><span class="num">05</span>Referenz-Hammer</a></li>
+    <li><a href="#block-6"><span class="num">06</span>Termin-Close BAMFAM</a></li>
+    <li><a href="#block-7"><span class="num">07</span>Hand-off + Pre-Frame</a></li>
+    <li><a href="#block-8"><span class="num">08</span>Walk-away-Branchen</a></li>
+    <li><a href="#disziplin"><span class="num">REG</span>Setter-Disziplin</a></li>
+    <li><a href="#tonalitaet"><span class="num">TON</span>Tonalitaet</a></li>
+    <li><a href="#preframe"><span class="num">24H</span>WhatsApp-Pre-Frame</a></li>
+    <li><a href="#einwaende"><span class="num">EIN</span>Einwand-FAQ (5+2)</a></li>
+    <li><a href="#handoff"><span class="num">HOF</span>Hand-off-Sheet</a></li>
+    <li><a href="#quellen"><span class="num">QUE</span>Quellen</a></li>
+  </ul>
+</div>
+
+<h2 id="pre"><span class="num">PRE</span> Pre-Call-Research <span class="time">20 Min vor Call-Block · Pflicht</span></h2>
+
+<p>Vor jedem Call-Block: Apify-Liste durch Atlas/ChatGPT laufen lassen. Pro Lead eine Zeile in der Cold-Call-Mappe:</p>
+
+<div class="preframe-box">[Firmenname] | [Inhaber-Name] | [Top-Pain in 1 Zeile, branchenspezifisch] | [auffaelliges Detail]</div>
+
+<h4>Beispiel Gastro</h4>
+<div class="preframe-box">Hotel Adler | Familie Berger | PDF-Speisekarte aus 2019, kein Online-Reservierung, OpenTable-Link auf Webseite | 4,2 Sterne Google, Konkurrenz hat 4,7</div>
+
+<h4>Beispiel Wellness</h4>
+<div class="preframe-box">Spa Felicitas | Petra Albar | Buchungen nur per Telefon, Insta seit 4 Mo. tot | direkt neben Konkurrenz, Slot-Auslastung Werktag &lt;50%</div>
+
+<div class="why"><strong>Warum Pflicht</strong>Ohne diese Zeile keinen Call starten. Block 2 (Pain-Drop) wird sonst generisch — und damit wirkungslos. Apify-Liste roh anrufen = 1 bis 2 Prozent Conversion. Mit Pre-Call-Research = 3 bis 4 Prozent. Verdoppelt deine Settings pro Woche bei identischem Call-Volumen.</div>
+
+<hr>
+
+<h2 id="block-1"><span class="num">01</span> Opening — Akquise-Disarmer <span class="time">10 Sek</span></h2>
+
+<div class="quote">Hey <span class="var">[VORNAME]</span> — wuerde ich Ihren Tag ruinieren, wenn das jetzt ein Akquise-Anruf waere?</div>
+
+<p style="font-size: 0.92rem; color: var(--warm);"><strong style="color: var(--primary);">Nach der Frage: STILL SEIN.</strong> 3 Sekunden warten. Wer die Stille fuellt, verliert.</p>
+
+<div class="reaction-box">
+  <h4>Drei moegliche Ausgaenge</h4>
+  <ul>
+    <li><strong>Lead lacht / sagt „nein, kommt drauf an":</strong> weiter zu Block 2</li>
+    <li><strong>Lead sagt „Ja, eigentlich schon":</strong> „Verstehe — geben Sie mir 30 Sekunden, dann entscheiden Sie ob ich auflege. Fair?" → bei Ja: Block 2 / bei Nein: Walk-away 8d</li>
+    <li><strong>Lead legt auf:</strong> Naechster Lead. Kein Drama. Kein zweiter Versuch beim selben Lead heute.</li>
+  </ul>
+</div>
+
+<div class="why"><strong>Warum funktioniert's</strong>Pattern-Interrupt + Honesty-Frame. Bricht Verkaeufer-Schema in 6 Worten. Lead-Schutzschild faellt, weil du das Naheliegende ausgesprochen hast. Strukturell aequivalent zu Hormozis „Is now a terrible time?". Funktioniert in DACH besonders gut, weil Deutsche verschleierte Verkaufs-Anrufe hassen.</div>
+
+<hr>
+
+<h2 id="block-2"><span class="num">02</span> Honesty + Pain-Drop <span class="time">40 Sek</span></h2>
+
+<div class="quote">
+Ehrlich gesagt — ist einer.<br><br>
+Wir bauen Webseiten fuer <span class="var">[Gastro-Betriebe / Premium-Wellness-Betriebe]</span>, und ich sehe bei 9 von 10 Betrieben in Ihrer Liga drei Sachen:<br><br>
+Erstens <span class="var">[PAIN 1]</span>.<br>
+Zweitens <span class="var">[PAIN 2]</span>.<br>
+Drittens <span class="var">[PAIN 3]</span>.<br><br>
+Kommt Ihnen davon was bekannt vor?
+</div>
+
+<h3>Pain-Slots vor Call einsetzen</h3>
+
+<div class="pain-card">
+  <h4>Gastro</h4>
+  <ol>
+    <li>Speisekarte als PDF, irgendwo aus 2018, kein Online-Reservierungs-Tool</li>
+    <li>OpenTable oder vergleichbares Tool frisst sechs bis acht Prozent pro Buchung</li>
+    <li>Insta laeuft, aber niemand schaut wirklich drauf — letzte aktive Story Monate her</li>
+  </ol>
+</div>
+
+<div class="pain-card">
+  <h4>Premium-Wellness</h4>
+  <ol>
+    <li>Buchungen kommen ueber Telefon, weil die Webseite kein vernuenftiges Online-Buchungs-Tool hat</li>
+    <li>Werktag-Slots leer, Wochenende voll — Auslastung haengt unter sechzig Prozent</li>
+    <li>Neue Konkurrenz macht zwei bis fuenf Kilometer weiter auf und zieht juengere Kunden ab</li>
+  </ol>
+</div>
+
+<div class="review"><strong>HORI REVIEW:</strong> Pains mit Dennis aus den letzten 20 Calls scharf stellen oder austauschen. Die spezifischen Zahlen (6-8%, 4 Monate, 60%, 2-5km) sind Hypothesen — nach echten Calls validieren.</div>
+
+<div class="reaction-box">
+  <h4>Reaktion</h4>
+  <ul>
+    <li><strong>„Ja, das stimmt":</strong> weiter zu Block 3</li>
+    <li><strong>„Nein, das haben wir alles im Griff":</strong> Repeat-Back. „Verstehe — Sie haben das im Griff. Was funktioniert denn aktuell richtig gut bei Ihnen?" Lead beschreibt selbst → Block 3</li>
+  </ul>
+</div>
+
+<div class="why"><strong>Warum funktioniert's</strong>Pains werden BENANNT, nicht ABGEFRAGT. Hormozi Closing S. 1599. Lead muss nicht zugeben dass er ein Problem hat — du sagst es ihm. Er muss nur nicken oder widersprechen. CLOZE-„C" (Clarify why person is here) wird abgekuerzt durch Pre-Call-Research und Pain-Mirror.</div>
+
+<hr>
+
+<h2 id="block-3"><span class="num">03</span> Mini-STAR — ohne R-Block <span class="time">90 Sek</span></h2>
+
+<div class="quote alt">Kurz drei Fragen, dann wissen wir beide ob ein Termin Sinn macht.</div>
+
+<div class="star-grid">
+  <div class="star-letter">S<span class="label">Situation</span></div>
+  <div>
+    <div class="quote">Wie viele Reservierungen <span class="var">[bzw. Anwendungen / Anfragen]</span> kommen aktuell pro Woche ueber Ihre Webseite rein?</div>
+    <p class="small"><strong>Nach Frage: STILL SEIN.</strong> Lead zaehlt, schaetzt oder gesteht „weiss nicht / macht meine Frau". Alle drei Antworten gut — bestimmen Closer-Tag (Easy/Medium/Schwer). Termin trotzdem buchen.</p>
+  </div>
+</div>
+
+<div class="star-grid">
+  <div class="star-letter">T<span class="label">Trigger-Event</span></div>
+  <div>
+    <div class="quote">Was hat sich gerade veraendert, dass Sie das Thema jetzt ueberhaupt anschauen?</div>
+    <p class="small"><strong>STILL SEIN.</strong> Lead nennt Trigger: Konkurrenz, verlorener Kunde, Saison-Beginn, Foerder-Frist, Renovierung. Wenn „nichts" → niedrige Prio im Closer-Tag, Termin trotzdem buchen. Antwort 1:1 ins Hand-off-Sheet.</p>
+  </div>
+</div>
+
+<div class="star-grid">
+  <div class="star-letter">A<span class="label">Authority</span></div>
+  <div>
+    <div class="quote">Wenn das Sinn macht, was wir Ihnen zeigen — entscheiden Sie das alleine, oder ist da noch jemand mit drin?</div>
+    <p class="small"><strong>Drei Branches:</strong></p>
+    <ul style="font-size: 0.92rem; color: var(--text-muted);">
+      <li><strong style="color: var(--text);">„Alleine":</strong> weiter zu Block 4</li>
+      <li><strong style="color: var(--text);">„Mit Partner / 2. GF":</strong> „Verstanden — dann macht es nur Sinn, wenn beide beim Termin dabei sind. Wann passt das?"</li>
+      <li><strong style="color: var(--text);">„Marketing-Mitarbeiter / muss erst Chef fragen":</strong> Walk-away 8a</li>
+    </ul>
+  </div>
+</div>
+
+<div class="verboten">
+  <h3>Wichtig — keine R-Frage</h3>
+  <p>Setter nennt im gesamten Call NIE einen Preis und fragt NIE nach Budget. R (Resources) ist Closer-Job. Wenn Lead von sich aus „Was kostet das?" fragt: Reframe E2 (siehe Einwand-FAQ).</p>
+</div>
+
+<hr>
+
+<h2 id="block-4"><span class="num">04</span> Pain-Mirror <span class="time">20 Sek</span></h2>
+
+<div class="quote">
+Wenn jetzt nichts passiert, ist es naechstes Jahr genau dasselbe — <span class="var">[PAIN 1 oder Lead-Eigenwort wiederholen]</span>. Fair gesagt?
+</div>
+
+<div class="reaction-box">
+  <h4>Reaktion</h4>
+  <p style="margin: 0;">Lead nickt akustisch oder sagt ja. Damit hat er sich selbst commited.</p>
+</div>
+
+<div class="why"><strong>Warum so kurz</strong>Setting bleibt Setting. Tiefere Discovery („was haben Sie versucht / was hat funktioniert") ist Closer-Job im Pitch — nicht Setter-Job. Setter macht Pain-Mirror direkt, ohne Vorbereitungs-Fragen. Hormozi Closing S. 1599 als Pattern.</div>
+
+<hr>
+
+<h2 id="block-5"><span class="num">05</span> Referenz-Hammer <span class="time">20 Sek</span></h2>
+
+<div class="quote">
+Eines vorab, damit Sie wissen wo wir stehen: Wir suchen aktuell zwei Referenzbetriebe in <span class="var">[Gastro / Premium-Wellness]</span> im Raum <span class="var">[REGION]</span> — und uebernehmen einen grossen Teil der Investition selbst, weil uns die Cases wichtig sind.<br><br>
+Heidekrug Nuernberg — groesstes Gasthaus der Stadt — haben wir gerade fertiggestellt. Genau die Liga, in der wir aktuell neue Betriebe rein nehmen.
+</div>
+
+<div class="review"><strong>HORI REVIEW:</strong> Stimmt die Referenz-Phase aktuell real? Wie lange noch? Wenn nein, dieser Block raus oder umformulieren auf reine Authority ohne Kosten-Hammer.</div>
+
+<h3>Bei Nachfrage „wieviel uebernehmen Sie konkret?"</h3>
+
+<div class="quote alt">Genau das schauen wir uns im Termin gemeinsam an — haengt davon ab was Sie brauchen. Mein Job ist, dass wir den Termin sauber aufsetzen, alles Weitere klaert mein Kollege <span class="var">[Hori / Kevin]</span> direkt mit Ihnen.</div>
+
+<div class="why"><strong>Warum funktioniert's</strong>Risikowahrnehmung des Leads sinkt drastisch. Authority-Drop ueber Heidekrug — Story statt Metrik (Hormozi Closing S. 1201, Phil-Knight-Pattern). Belfort-Element 3 (Trust Company) wird gepflanzt. CLOZE-„S" (Sell vacation = Three-Pillar-Pitch) wird hier nur ANGETUEPFT, nicht ausgespielt — voller Pitch ist Closer-Job.</div>
+
+<hr>
+
+<h2 id="block-6"><span class="num">06</span> Termin-Close BAMFAM <span class="time">30 Sek</span></h2>
+
+<div class="quote">
+Bei mir ist <span class="var">[WOCHENTAG]</span> um <span class="var">[UHRZEIT]</span> frei geworden, oder <span class="var">[ZWEITER WOCHENTAG]</span> um <span class="var">[ZWEITE UHRZEIT]</span>. Was passt Ihnen besser?
+</div>
+
+<h3>Konkretes Beispiel</h3>
+
+<div class="quote alt">Bei mir ist Donnerstag um vierzehn Uhr was frei geworden, oder Freitag um zehn Uhr. Was passt Ihnen besser?</div>
+
+<div class="reaction-box">
+  <h4>Regeln (Hormozi Lead Nurture S. 472)</h4>
+  <ul>
+    <li>Termin liegt <strong>maximal 72 Stunden in der Zukunft</strong></li>
+    <li>Alternative-Choice mit ZWEI konkreten Slots, NICHT „wann passt es?"</li>
+    <li>Kein „naechste Woche" als Default — toetet Show-Rate</li>
+  </ul>
+</div>
+
+<h3>Bei „naechste Woche / heute geht nicht"</h3>
+
+<div class="quote">Verstehe — sagen wir <span class="var">[DATUM 4-7 TAGE WEG]</span> um <span class="var">[UHRZEIT]</span>. Gibt es einen Grund, warum Sie diesen Termin nicht halten koennen?</div>
+
+<div class="why"><strong>Warum funktioniert's</strong>Frage „gibt es einen Grund" zwingt Lead, sich zu commiten. Show-Rate-Schutz. Hormozi Lead Nurture S. 472 wortwoertlich.</div>
+
+<div class="why"><strong>Stop talking after Yes</strong>Sobald Lead „okay, Donnerstag 14 Uhr" sagt — Mund halten und zur Hand-off-Phase. Nicht weiter ueberzeugen, nicht „super freue mich" — keine Selling-out-of-the-sale-Falle.</div>
+
+<hr>
+
+<h2 id="block-7"><span class="num">07</span> Hand-off + Pre-Frame <span class="time">20 Sek</span></h2>
+
+<div class="quote">
+Top — ich schicke Ihnen gleich Kalender-Einladung mit Zoom-Link.<br><br>
+Im Termin schaut sich <span class="var">[Hori / Kevin / Dennis]</span> Ihre aktuelle Webseite konkret an, zeigt Ihnen wo die zwei oder drei groessten Hebel liegen, und dann entscheiden Sie, ob es passt oder nicht. Klingt fair?
+</div>
+
+<p style="font-size: 0.88rem; color: var(--text-muted);">(Antwort abwarten: „Ja".)</p>
+
+<div class="quote alt">
+Bringen Sie <span class="var">[PRE-WORK]</span> mit, damit wir direkt arbeiten koennen.<br><br>
+Perfekt. Bis <span class="var">[WOCHENTAG]</span> um <span class="var">[UHRZEIT]</span>. Schoenen Tag noch.
+</div>
+
+<h3>Pre-Work pro Branche</h3>
+
+<div class="pain-card">
+  <ul style="margin: 0; list-style: none;">
+    <li><strong>Gastro:</strong> „Login Ihrer aktuellen Webseite, falls vorhanden — und kurz die Zahl Ihrer Wochenreservierungen, Daumen geschaetzt"</li>
+    <li style="margin-top: 8px;"><strong>Wellness:</strong> „Login Ihres Buchungssystems — und kurz die Auslastung Ihrer letzten vier Wochen, Daumen geschaetzt"</li>
+  </ul>
+</div>
+
+<div class="why"><strong>CLOZE-„R" — Reinforce Decision</strong>Block 7 + 24h-Pre-Frame zusammen sind die Reinforce-Phase. Zweck: Lead bestaetigt sich selbst, dass der Termin passt, und kommt am Termin-Tag wirklich.</div>
+
+<hr>
+
+<h2 id="block-8"><span class="num">08</span> Walk-away-Branchen</h2>
+
+<div class="branch">
+  <h3>8a — Authority fehlt (Mitarbeiter, Chef nicht erreichbar)</h3>
+  <div class="quote">Verstehe — dann macht es ehrlich gesagt keinen Sinn, dass wir den Termin ohne Ihren Chef setzen. Wann kommen Sie und Ihr Chef gemeinsam zusammen, dass wir das zu dritt aufsetzen?</div>
+  <p class="note">Wenn Lead keinen Termin mit Chef anbieten kann:</p>
+  <div class="quote alt">Alles klar — dann hinterlasse ich keine Materialien, sonst ist das beim Chef morgen schon weg. Sobald Sie wissen, wann Ihr Chef Zeit hat, melden Sie sich gerne. Schoenen Tag.</div>
+</div>
+
+<div class="branch">
+  <h3>8b — Branche disqualifiziert (Handwerker, Coach, Einzelperson, MLM)</h3>
+  <div class="quote">Sie sind ehrlich gesagt nicht unsere Liga — wir machen aktuell nur Gastro und Premium-Wellness. Falls sich das aendert oder Sie jemanden in der Branche kennen, der genau diese Probleme hat, melden Sie sich gerne. Danke fuer die Zeit.</div>
+</div>
+
+<div class="branch">
+  <h3>8c — Aktiver Vertrag mit Web-Agentur 12+ Monate</h3>
+  <div class="quote">Verstehe — dann macht es jetzt nichts. Wenn der Vertrag in <span class="var">[ZAHL]</span> Monaten auslaeuft, schreibe ich mir das auf und melde mich rechtzeitig vorher. Wie waere das?</div>
+  <p class="note">→ Bei „Ja": Wiedervorlage in 11 Monaten. Bei „Nein": „Dann viel Erfolg weiterhin." Aufgelegt.</p>
+</div>
+
+<div class="branch">
+  <h3>8d — Hartes Nein in Block 1</h3>
+  <div class="quote">Verstehe — wann waere ein besserer Zeitpunkt fuer einen Rueckruf? Drei Minuten, dann wissen wir beide ob Sinn macht.</div>
+  <p class="note">→ Bei Termin: Rueckruf eintragen. Bei „nie": „Alles klar, schoenen Tag" und auflegen.</p>
+</div>
+
+<hr>
+
+<h2 id="disziplin"><span class="num">REG</span> Setter-Disziplin (knallhart)</h2>
+
+<div class="verboten">
+  <h3>Verboten — bei Verstoss faellt der Pitch hinten weg</h3>
+  <ul>
+    <li><strong>Setter nennt NIE einen Preis.</strong> Auch keinen Range. Auch nicht „grob ab x".</li>
+    <li><strong>Setter macht NIE eine Demo.</strong> Kein Asset, kein Link, kein „schauen Sie sich das mal an".</li>
+    <li><strong>Setter pitcht NIE die Loesung</strong> — nicht wie SnapSite arbeitet, nicht welche Tools, nicht welcher Workflow. Nur Probleme + Authority + Termin.</li>
+    <li><strong>Setter ueberzieht NIE auf 10+ Min.</strong> Bei „kein Termin heute": Walk-away mit „melden Sie sich" — kein Nachpressen.</li>
+    <li><strong>Setter notiert nach jedem Call</strong> im Hand-off-Sheet: Schwer / Medium / Easy + die drei STAR-Antworten + Branche + Pain.</li>
+    <li><strong>Setter benutzt KEINE Closer-Reframes</strong> (Worker-vs-Entrepreneur, Phil-Knight, Pain-of-Change). Die liegen in <code>closing-script-v1-objections.md</code>.</li>
+  </ul>
+  <h3 style="margin-top: 24px;">Verbotene Phrasen</h3>
+  <ul>
+    <li>„Wir freuen uns Ihnen helfen zu koennen"</li>
+    <li>„Wir sind die Besten in [...]"</li>
+    <li>„Wir sind eine moderne Agentur die [...]"</li>
+    <li>Smalltalk vor Block 2</li>
+    <li>„Lass uns mal schauen ob wir irgendwie [...]"</li>
+  </ul>
+</div>
+
+<div class="bonus">
+  <h3>Hormozi-Bonus-Regeln</h3>
+  <ul>
+    <li><strong>Repeat-back-Technique:</strong> Bei Unsicherheit zurueck spiegeln was Lead gesagt hat. Gibt 2 Sek Denkzeit + zeigt Active Listening.</li>
+    <li><strong>Volume negates luck:</strong> Skript wirkt erst nach 50+ Calls. Wer nach 5 Calls aufgibt, hat das Skript nicht getestet.</li>
+    <li><strong>Selling happens before close, closing happens after:</strong> Wenn Lead bei Block 6 „Ja" sagt, ist das Setting-„Closing". Mund halten.</li>
+    <li><strong>Silence is power:</strong> Nach jeder Frage 3 Sekunden warten. Wer die Stille fuellt, verliert das Frame.</li>
+    <li><strong>Diffuse before the ask:</strong> Einwaende vor Block 6 abfangen. Wer in Block 6 plotzlich „muss nachdenken" hoert, hat Block 4 zu schwach gemacht.</li>
+    <li><strong>Stop talking after Yes:</strong> Sobald Lead Termin zustimmt — Mund halten. „Selling out of a sale" verhindern.</li>
+    <li><strong>Drei Versuche, dann Walk-away.</strong> Setter-Energie ist Kapital.</li>
+  </ul>
+</div>
+
+<hr>
+
+<h2 id="tonalitaet"><span class="num">TON</span> Tonalitaet — Hori-Default</h2>
+
+<div class="tonality">
+  <h4>Souveraen-enthusiastisch</h4>
+  <p><strong style="color: var(--primary);">Tempo:</strong> mittel-schnell, klar artikuliert. Kein Geleier, kein gehetztes Cold-Call-Stakkato.</p>
+  <p><strong style="color: var(--primary);">Stimme:</strong> ruhig, tief, mit hoerbarem Interesse. Nicht monoton (NEPQ-Falle), nicht Bro-aggressive (Belfort-Falle).</p>
+  <p><strong style="color: var(--primary);">Lacher:</strong> erlaubt, sogar erwuenscht — bei Block 1 darf Setter mit-lachen wenn Lead lacht. Macht menschlich.</p>
+  <p><strong style="color: var(--primary);">Pause:</strong> nach jeder Frage 2-3 Sekunden Pause. Zeigt Souveraenitaet. Lead-Brain interpretiert Stille als Macht.</p>
+  <p><strong style="color: var(--primary);">Vokabular:</strong> Sie-Form, gehobenes Hochdeutsch. Branchenuebliche Anglizismen erlaubt (Webseite, Insta, OpenTable). Keine US-Sales-Floskeln („super genial", „mega cool", „passt voll").</p>
+</div>
+
+<hr>
+
+<h2 id="preframe"><span class="num">24H</span> WhatsApp / SMS Pre-Frame <span class="time">24h vor Termin · Pflicht</span></h2>
+
+<p>Genau 24 Stunden vor dem gebuchten Termin schickt der Setter folgende Nachricht:</p>
+
+<div class="preframe-box">Hey [VORNAME], kurz Bestaetigung fuer morgen [UHRZEIT]:
+
+Wir schauen uns Ihre Webseite konkret an, ich zeige Ihnen wo die
+2-3 groessten Hebel liegen — danach entscheiden Sie ob es passt.
+
+Bringen Sie [PRE-WORK] mit, dann legen wir direkt los.
+
+Bis morgen — [SETTER-NAME]</div>
+
+<div class="why"><strong>Warum Pflicht</strong>Show-Rate-Schutz. Aktuell 80%, ohne Pre-Frame sinkt sie bei Volumen-Verdopplung schnell auf 50%. Die 60 Sekunden Pre-Frame retten 30 Prozent der Termine.</div>
+
+<hr>
+
+<h2 id="einwaende"><span class="num">EIN</span> Einwand-FAQ — 5 Setting-Einwaende + 2 Sonderfaelle</h2>
+
+<p style="margin-bottom: 24px;">Power-Blame-Sortierung (Hormozi Closing S. 1364-1384):
+<span class="power-blame circumstance">Circumstance</span>
+<span class="power-blame other">Other people</span>
+<span class="power-blame self">Self</span></p>
+
+<div class="objection-card self" id="e1">
+  <div class="objection-header">
+    <div>
+      <div class="id">E1</div>
+      <h3>„Schicken Sie mir doch was zu / per E-Mail"</h3>
+    </div>
+    <span class="power-blame self">Self · Avoiding via Delay</span>
+  </div>
+  <div class="lead-says"><strong>Was Lead wirklich sagt:</strong> Will jetzt nicht reden, aber dich auch nicht direkt abservieren.</div>
+
+  <h4>Reframe (Default)</h4>
+  <div class="quote">Verstehe — ehrlich gesagt mache ich das bewusst nicht. Was ich Ihnen per Mail schicke, schaut sich keiner an, dann denken Sie in zwei Wochen ‚nichts gehoert' und das Thema ist tot. Lieber 15 Minuten Termin, mein Kollege schaut sich Ihre Webseite konkret an, zeigt Ihnen die zwei groessten Hebel — dann entscheiden Sie ob es Sinn macht. Donnerstag 14 Uhr oder Freitag 10 Uhr?</div>
+
+  <h4>Wenn Lead insistiert</h4>
+  <div class="quote alt">Alles klar — wenn Sie sich anschauen wollen wofuer wir bekannt sind: Heidekrug Nuernberg, einfach googeln. Falls Sie das interessiert, melden Sie sich. Schoenen Tag.</div>
+  <p style="font-size: 0.88rem; color: var(--text-muted);">→ <strong style="color: var(--text);">Walk-away.</strong> Lead-Notiz: „nur Material, kein Termin" — niedrige Prio, kein Follow-up.</p>
+
+  <div class="discipline">
+    <strong>Setter-Disziplin</strong>
+    <ul>
+      <li>NIE Materialien zusagen oder schicken</li>
+      <li>Heidekrug-Anker nur als Scheidemittel — ernsthaft Interessierte googeln, alle anderen nicht</li>
+      <li>Kein „darf ich Sie in zwei Wochen wieder anrufen"</li>
+    </ul>
+  </div>
+</div>
+
+<div class="objection-card circumstance" id="e2">
+  <div class="objection-header">
+    <div>
+      <div class="id">E2</div>
+      <h3>„Was kostet das? / Sagen Sie mir mal eine Zahl"</h3>
+    </div>
+    <span class="power-blame circumstance">Circumstance · Money</span>
+  </div>
+  <div class="lead-says"><strong>Was Lead wirklich sagt:</strong> Will wissen ob ich es mir leisten kann, bevor ich Zeit investiere.</div>
+
+  <h4>Reframe Default — Doctor-Analogie</h4>
+  <div class="quote">Ehrliche Antwort: haengt davon ab was Sie brauchen. Eine Mini-Webseite kostet anders als ein voller Relaunch mit Buchungssystem. Genau dafuer ist der Termin. Mein Kollege schaut sich Ihre Situation an, sagt Ihnen den genauen Preis, und dann entscheiden Sie. Donnerstag 14 Uhr oder Freitag 10 Uhr?</div>
+
+  <h4>Wenn Lead nachdrueckt „grob — wieviel?"</h4>
+  <div class="quote alt">Mein Job als Setter ist nicht den Preis zu nennen — ich wuerde Ihnen auch nur eine Zahl ins Blaue raten und das hilft Ihnen nicht. Im Termin haben Sie meinen Kollegen direkt am Hoerer, der hat Ihre Situation gesehen. Donnerstag 14 Uhr oder Freitag 10 Uhr?</div>
+
+  <h4>Wenn Lead drueckt „sag was oder ich lege auf"</h4>
+  <div class="quote">Verstehe — wenn Sie eine harte Schmerzgrenze haben, sagen Sie mir Ihre, dann sage ich Ihnen ehrlich ob wir drueber oder drunter liegen.</div>
+
+  <ul class="branch-list">
+    <li><strong>Lead nennt Zahl unter 1.500€:</strong> „Liegen wir drueber, ehrlich gesagt sind wir wahrscheinlich nicht der richtige Partner. Falls sich das aendert, melden Sie sich. Schoenen Tag." → <strong>Walk-away.</strong></li>
+    <li><strong>Lead nennt Zahl ueber 1.500€:</strong> „Liegen wir drunter, kein Stress. Genau wo, klaert mein Kollege. Donnerstag 14 Uhr?" → Termin.</li>
+  </ul>
+
+  <div class="review"><strong>HORI REVIEW:</strong> Schmerzgrenze-Frage ist Notfall-Variante. Wenn Setter die nutzen muss um nicht zu verlieren, ist das ein Bruch der Disziplin — markieren im Hand-off, dass Closer im Pitch besonders vorsichtig mit Preis-Anker sein muss.</div>
+
+  <div class="discipline">
+    <strong>Setter-Disziplin</strong>
+    <ul>
+      <li>Setter nennt NIE einen Range, NIE einen Preis</li>
+      <li>Doctor-Analogie ist die einzige akzeptable Verzoegerung</li>
+      <li>Schmerzgrenze-Frage NUR wenn Lead sonst auflegt — danach disqualifizieren oder Termin</li>
+    </ul>
+  </div>
+</div>
+
+<div class="objection-card self" id="e3">
+  <div class="objection-header">
+    <div>
+      <div class="id">E3</div>
+      <h3>„Wir machen das selbst / Mein Sohn / Mitarbeiter macht das"</h3>
+    </div>
+    <span class="power-blame self">Self · Pride / Avoiding admission</span>
+  </div>
+  <div class="lead-says"><strong>Was Lead wirklich sagt:</strong> Echte DIY-Loesung (passt nicht) ODER „peinlich zuzugeben dass es nicht funktioniert" (konvertierbar).</div>
+
+  <h4>Reframe (Default)</h4>
+  <div class="quote">Top, dann sind Sie weiter als 80 Prozent Ihrer Branche. Eine Frage, ehrlich gefragt: Wie viele Reservierungen / Anfragen kommen ueber die aktuelle Webseite pro Woche rein?</div>
+
+  <h4>Wenn „weiss nicht / wenig / null"</h4>
+  <div class="quote alt">Genau dafuer haben wir den Termin. Mein Kollege schaut sich die aktuelle Seite konkret an. Wenn Ihre Loesung schon optimal ist, sagt er Ihnen das ehrlich — kostet Sie 15 Minuten. Wenn nicht, wissen Sie wo der Hebel liegt. Donnerstag 14 Uhr?</div>
+
+  <h4>Wenn „die laeuft gut, brauche nichts"</h4>
+  <div class="quote alt">Verstehe — dann ist es eh zu frueh fuer uns. Falls die Zahlen sich aendern oder Sie skalieren wollen, melden Sie sich. Schoenen Tag.</div>
+  <p style="font-size: 0.88rem; color: var(--text-muted);">→ <strong style="color: var(--text);">Walk-away.</strong> Kein Nachpressen.</p>
+
+  <div class="discipline">
+    <strong>Setter-Disziplin</strong>
+    <ul>
+      <li>NICHT die DIY-Loesung schlechtmachen — Anerkennen, dann Funnel-Frage</li>
+      <li>Lead echt zufrieden: walken</li>
+      <li>Lead schaetzt Zahlen oder „weiss nicht": Termin, Closer-Tag „Schwer"</li>
+    </ul>
+  </div>
+</div>
+
+<div class="objection-card circumstance" id="e4">
+  <div class="objection-header">
+    <div>
+      <div class="id">E4</div>
+      <h3>„Ich habe keine Zeit / muss los"</h3>
+    </div>
+    <span class="power-blame circumstance">Circumstance · Time</span>
+  </div>
+  <div class="lead-says"><strong>Was Lead wirklich sagt:</strong> Echt im Stress (Rueckruf-Termin) oder Standard-Abwehr (Reframe).</div>
+
+  <h4>Reframe Default — 30-Sek-Anker</h4>
+  <div class="quote">Verstehe — letzte Frage, dann lass ich Sie in Ruhe: Wenn ich Ihnen in 30 Sekunden sagen kann, dass Sie aktuell rund <span class="var">[BRANCHEN-€-ANKER]</span> pro Monat verlieren — waere das die 30 Sekunden wert?</div>
+
+  <ul class="branch-list">
+    <li><strong>Branchen-Anker Gastro:</strong> „achthundert Euro pro Monat ueber OpenTable-Gebuehren"</li>
+    <li><strong>Branchen-Anker Wellness:</strong> „eintausend Euro pro Monat durch leere Werktag-Slots"</li>
+  </ul>
+
+  <h4>Wenn Lead „okay 30 Sek"</h4>
+  <p style="font-size: 0.92rem; color: var(--text);">→ Sofort Block 2 starten, dann direkt Block 6. Mini-Setting.</p>
+
+  <h4>Wenn Lead „nein, jetzt wirklich nicht"</h4>
+  <div class="quote alt">Alles klar — wann passt es besser? Heute Nachmittag, morgen Vormittag oder uebermorgen?</div>
+  <p style="font-size: 0.88rem; color: var(--text-muted);">→ Rueckruf-Termin eintragen.</p>
+
+  <h4>Wenn Lead nichts anbietet / „nie"</h4>
+  <div class="quote alt">Schoenen Tag. Falls sich was aendert, melden Sie sich gerne.</div>
+  <p style="font-size: 0.88rem; color: var(--text-muted);">→ Walk-away.</p>
+</div>
+
+<div class="objection-card circumstance" id="e5">
+  <div class="objection-header">
+    <div>
+      <div class="id">E5</div>
+      <h3>„Wann anders / Saison rum / nach den Feiertagen"</h3>
+    </div>
+    <span class="power-blame circumstance">Circumstance · When/Then-Fallacy</span>
+  </div>
+  <div class="lead-says"><strong>Was Lead wirklich sagt:</strong> Will mich vor der Entscheidung druecken. Hormozi When/Then-Reframe (Closing S. 1025).</div>
+
+  <h4>Reframe — Hospital-Analogie</h4>
+  <div class="quote">Verstehe. Eine Sache zu der Logik — vielleicht hilfts: ‚Ich gehe ins Krankenhaus, wenn ich gesund bin' — funktioniert nicht, oder? Sie gehen wenn Sie krank sind. ‚Ich spare wenn ich reich bin' — auch falsch, Sie sparen WEIL Sie nicht reich sind.<br><br>Genauso hier: Sie schauen sich die Webseite nicht an, wenn die Saison vorbei ist — sondern jetzt, weil die Saison kommt und Ihre Konkurrenz schon umbaut. Donnerstag 14 Uhr oder Freitag 10 Uhr?</div>
+
+  <h4>Wenn Lead „macht trotzdem keinen Sinn"</h4>
+  <div class="quote alt">Alles klar — wann macht es denn Sinn? Geben Sie mir ein Datum, dann melde ich mich kurz vorher.</div>
+  <ul class="branch-list">
+    <li><strong>Konkretes Datum:</strong> eintragen, Wiedervorlage 2 Wochen davor</li>
+    <li><strong>„weiss nicht" / „melde mich selber":</strong> walken</li>
+  </ul>
+</div>
+
+<div class="objection-card other" id="e6">
+  <div class="objection-header">
+    <div>
+      <div class="id">E6</div>
+      <h3>„Muss erst mit Partner / Frau / Geschaeftsfuehrer-Kollegen sprechen"</h3>
+    </div>
+    <span class="power-blame other">Other people</span>
+  </div>
+  <div class="lead-says"><strong>Was Lead wirklich sagt:</strong> Echter zweiter Entscheider ODER Stalling.</div>
+
+  <h4>Reframe — Beide zum Termin</h4>
+  <div class="quote">Verstehe — dann macht es genau dann Sinn wenn Ihr Partner mit dabei ist. Im Termin haben Sie zu zweit alle Infos auf dem Tisch und entscheiden gemeinsam. Wann kommen Sie beide gemeinsam fuer 15 Minuten zusammen — Donnerstag 14 Uhr oder Freitag 10 Uhr?</div>
+
+  <h4>Wenn Lead „weiss nicht wann er Zeit hat"</h4>
+  <div class="quote alt">Alles klar — sobald Sie und Ihr Partner einen Termin gefunden haben, schreiben Sie mir kurz. Sie haben meine Nummer im Display. Ohne Ihren Partner macht es ehrlich gesagt keinen Sinn — Sie wissen das ja selbst. Schoenen Tag.</div>
+  <p style="font-size: 0.88rem; color: var(--text-muted);">→ Walk-away mit offener Tuer. Lead-Notiz: „2 Entscheider, wartet auf Partner-Termin".</p>
+
+  <h4>Wenn Lead „nee, ich entscheide schon" (war Stalling)</h4>
+  <p style="font-size: 0.92rem; color: var(--text);">→ Zurueck in Block 6: „Top, dann lass uns Donnerstag 14 Uhr machen."</p>
+
+  <div class="discipline">
+    <strong>Setter-Disziplin</strong>
+    <ul>
+      <li>NIE den Partner schlechtmachen („wieso fragen Sie den ueberhaupt") — respektvoll bleiben</li>
+      <li>KEIN Termin alleine wenn Partner als Entscheider genannt — verbrennt den Closer-Pitch</li>
+      <li>Bei „weiss nicht" sofort walken, nicht 5-mal nachfragen</li>
+    </ul>
+  </div>
+</div>
+
+<div class="objection-card self" id="e7">
+  <div class="objection-header">
+    <div>
+      <div class="id">E7 · Sonderfall</div>
+      <h3>„Lassen Sie mich nochmal kurz drueber nachdenken / Ich melde mich"</h3>
+    </div>
+    <span class="power-blame self">Self · Avoiding small commitment</span>
+  </div>
+  <div class="lead-says"><strong>Wichtig:</strong> Im Setting bezieht sich das auf den TERMIN (15 Min), nicht auf einen Kauf. Lead will keine 15-Min-Termin-Zusage jetzt.</div>
+
+  <h4>Reframe — Information vs. Time</h4>
+  <div class="quote">Ehrliche Frage: Was wuerden Sie denn beim Nachdenken konkret klaeren? Ob die Webseite gut ist? Ob es etwas kostet? Ob es sich lohnt? Genau das klaert der Termin in 15 Minuten. Wenn Sie nach dem Termin sagen ‚nichts fuer mich' — alles gut, dann haben Sie 15 Minuten investiert und wissen genau warum nicht. Donnerstag 14 Uhr oder Freitag 10 Uhr?</div>
+
+  <h4>Wenn Lead „nein, melde mich selbst"</h4>
+  <div class="quote alt">Alles klar — wenn ich von Ihnen nichts hoere innerhalb von zwei Wochen, schreibe ich Sie nicht weiter an. Sie haben meine Nummer im Display. Schoenen Tag.</div>
+  <p style="font-size: 0.88rem; color: var(--text-muted);">→ Walk-away ohne Nachpressen.</p>
+</div>
+
+<hr>
+
+<h2 id="handoff"><span class="num">HOF</span> Hand-off-Sheet — direkt nach Call ausfuellen <span class="time">60 Sek pro Termin</span></h2>
+
+<p>Setter fuellt direkt nach Block 7 das Sheet aus, bevor naechster Lead gewaehlt wird. Closer (Hori, Kevin, Dennis) liest 5 Min vor Pitch.</p>
+
+<div class="field-block">
+  <div class="field-row"><span class="field-label">Firma</span><span class="field-input">_______________________________</span></div>
+  <div class="field-row"><span class="field-label">Inhaber-Name</span><span class="field-input">_______________________________</span></div>
+  <div class="field-row"><span class="field-label">Telefon / Email</span><span class="field-input">_______________________________</span></div>
+  <div class="field-row"><span class="field-label">Webseite</span><span class="field-input">_______________________________</span></div>
+  <div class="field-row"><span class="field-label">Region / Ort</span><span class="field-input">_______________________________</span></div>
+  <div class="field-row"><span class="field-label">Branche</span>
+    <span class="checkbox-row">
+      <span class="checkbox"><span class="box"></span> Gastro</span>
+      <span class="checkbox"><span class="box"></span> Premium-Wellness</span>
+    </span>
+  </div>
+</div>
+
+<h3>Termin</h3>
+
+<div class="field-block">
+  <div class="field-row"><span class="field-label">Datum / Uhrzeit</span><span class="field-input">_______________________________</span></div>
+  <div class="field-row"><span class="field-label">Format</span>
+    <span class="checkbox-row">
+      <span class="checkbox"><span class="box"></span> Zoom</span>
+      <span class="checkbox"><span class="box"></span> Telefon</span>
+    </span>
+  </div>
+  <div class="field-row"><span class="field-label">Closer</span>
+    <span class="checkbox-row">
+      <span class="checkbox"><span class="box"></span> Hori</span>
+      <span class="checkbox"><span class="box"></span> Kevin</span>
+      <span class="checkbox"><span class="box"></span> Dennis</span>
+    </span>
+  </div>
+  <div class="field-row"><span class="field-label">24h-Pre-Frame</span><span class="field-input">geschickt am ________ um ________</span></div>
+</div>
+
+<h3>Pain (aus Block 2)</h3>
+
+<div class="field-block">
+  <span class="checkbox-row">
+    <span class="checkbox"><span class="box"></span> Pain 1</span>
+    <span class="checkbox"><span class="box"></span> Pain 2</span>
+    <span class="checkbox"><span class="box"></span> Pain 3</span>
+  </span>
+  <div class="field-row" style="margin-top: 14px;"><span class="field-label">Eigene Pain-Aussage<br>des Leads (woertlich)</span><span class="field-input" style="min-height: 60px;">_______________________________
+_______________________________</span></div>
+</div>
+
+<h3>STAR-Antworten (aus Block 3)</h3>
+
+<div class="field-block">
+  <div class="field-row"><span class="field-label">S — Web-Anfragen/Wo</span><span class="field-input">_______________________________</span></div>
+  <div class="field-row"><span class="field-label">T — Trigger-Event<br>(was hat sich veraendert)</span><span class="field-input" style="min-height: 48px;">_______________________________
+_______________________________</span></div>
+  <div class="field-row"><span class="field-label">A — Authority</span>
+    <span class="checkbox-row">
+      <span class="checkbox"><span class="box"></span> alleinig</span>
+      <span class="checkbox"><span class="box"></span> mit Partner</span>
+      <span class="checkbox"><span class="box"></span> mit 2. GF</span>
+    </span>
+  </div>
+</div>
+
+<h3>Difficulty-Tag (Setter-Einschaetzung) → bestimmt Closer-Routing</h3>
+
+<div class="difficulty-grid">
+  <div class="difficulty-card easy">
+    <h4>Easy</h4>
+    <p>Lead kennt Zahlen exakt. Klarer Trigger. Alleinig. Nickt offen, lacht, gibt eigene Pain-Aussagen. Keine oder leicht abgewendete Objections.</p>
+    <div class="closer">→ Kevin / Dennis</div>
+  </div>
+  <div class="difficulty-card medium">
+    <h4>Medium</h4>
+    <p>Lead schaetzt Zahlen. Trigger okay. Alleinig oder mit Partner. 1-2 Objections, aber loesbar.</p>
+    <div class="closer">→ Kevin / Dennis</div>
+  </div>
+  <div class="difficulty-card schwer">
+    <h4>Schwer</h4>
+    <p>Lead kennt nichts. Kein Trigger. Mehrere Entscheider. Skeptisch oder schlechte Vorerfahrung. 3+ Objections.</p>
+    <div class="closer">→ Hori</div>
+  </div>
+</div>
+
+<h3>Objections im Setting-Call + Setter-Notiz fuer Closer</h3>
+
+<div class="field-block">
+  <span class="checkbox-row">
+    <span class="checkbox"><span class="box"></span> E1 Schicken Sie was zu</span>
+    <span class="checkbox"><span class="box"></span> E2 Was kostet das</span>
+    <span class="checkbox"><span class="box"></span> E3 Wir machen das selbst</span>
+    <span class="checkbox"><span class="box"></span> E4 Keine Zeit</span>
+    <span class="checkbox"><span class="box"></span> E5 Saison rum</span>
+    <span class="checkbox"><span class="box"></span> E6 Mit Partner</span>
+    <span class="checkbox"><span class="box"></span> E7 Muss nachdenken</span>
+  </span>
+  <div class="field-row" style="margin-top: 14px;"><span class="field-label">Setter-Notiz fuer Closer<br>(was sollte Hori/Kevin<br>im Pitch beachten)</span><span class="field-input" style="min-height: 80px;">_______________________________
+_______________________________
+_______________________________</span></div>
+</div>
+
+<h3>Pre-Work + Referenz-Phase-Flag + Setter-Meta</h3>
+
+<div class="field-block">
+  <div class="field-row"><span class="field-label">Pre-Work zugesagt</span>
+    <span class="checkbox-row">
+      <span class="checkbox"><span class="box"></span> Login Webseite</span>
+      <span class="checkbox"><span class="box"></span> Wochen-Reservierungen (Gastro)</span>
+      <span class="checkbox"><span class="box"></span> Login Buchungssystem (Wellness)</span>
+      <span class="checkbox"><span class="box"></span> Auslastung 4 Wo</span>
+    </span>
+  </div>
+  <div class="field-row"><span class="field-label">Referenz-Phase Block 5</span>
+    <span class="checkbox-row">
+      <span class="checkbox"><span class="box"></span> GENUTZT (Closer muss klaeren wieviel uebernommen)</span>
+      <span class="checkbox"><span class="box"></span> NICHT GENUTZT (Standard-Pitch)</span>
+    </span>
+  </div>
+  <div class="field-row"><span class="field-label">Setter</span>
+    <span class="checkbox-row">
+      <span class="checkbox"><span class="box"></span> Kevin</span>
+      <span class="checkbox"><span class="box"></span> Dennis</span>
+    </span>
+  </div>
+  <div class="field-row"><span class="field-label">Call-Dauer / Datum</span><span class="field-input">______ Min ______ Sek · ______________</span></div>
+</div>
+
+<hr>
+
+<h2 id="quellen"><span class="num">QUE</span> Quellen</h2>
+
+<h3>Hormozi (Setting-relevant)</h3>
+<ul>
+  <li><strong>$100M Lead Nurture Playbook</strong>, S. 456-472 — STAR-Sequenz, BAMFAM-Close, „gibt es einen Grund"-Frage, Setter-Closer-Trennung</li>
+  <li><strong>$100M Closing Playbook</strong>, S. 1025 (When/Then-Reframe — fuer E5), S. 1049 (STAR-Framework), S. 1201 (Phil-Knight-Authority-Story-Pattern), S. 1364-1384 (Power-Blame-Modell), S. 1593-1599 (Pain-Mirror)</li>
+  <li><strong>Trigger-Event-Frage</strong> in Block 3 T (klassisches Setting-Discovery, KEINE Closing-Visions-Frage)</li>
+  <li><strong>Setting-Einwand-FAQ:</strong> 5 Reframes wortwoertlich auf Deutsch in <code>setting-script-v1-objections.md</code></li>
+</ul>
+
+<h3>CLOZE-Framework (Backbone)</h3>
+<ul>
+  <li><strong>C-larify</strong> why person is here → Block 1+2</li>
+  <li><strong>L-abel</strong> current/desired/gap → Block 3 nur abgeschwaecht (Trigger-Frage), volle L-Phase ist Closer-Job</li>
+  <li><strong>O-verview</strong> past pain → Block 4</li>
+  <li><strong>Z-ell vacation</strong> → Block 5 angetuepft, voll im Closer-Pitch</li>
+  <li><strong>E-xplain concerns</strong> → Einwand-FAQ</li>
+  <li><strong>R-einforce decision</strong> → Block 7 + 24h-Pre-Frame</li>
+</ul>
+
+<h3>Belfort Straight Line (Tonalitaets-Kalibrierung)</h3>
+<ul>
+  <li><strong>Three 10s:</strong> Trust-Salesperson + Trust-Product + Trust-Company → Setter bringt auf 6/10, Closer auf 10/10</li>
+  <li><strong>4 Selling Principles:</strong> First 4 Seconds, Tonality+Body Language, State Management, Looping</li>
+</ul>
+
+<h3>Reddit/Trainer-Insights</h3>
+<ul>
+  <li><strong>First 30 Sec = Threat Assessment</strong>, nicht Conversation → Block 1</li>
+  <li><strong>Permission + Pattern + Check + Exit</strong> als Mini-Struktur → Block 1+2</li>
+</ul>
+
+<h3>Ausgelagert in Closing-Skript</h3>
+<ul>
+  <li>Worker-vs-Entrepreneur ($15K-Reframe), Phil-Knight-Resourcefulness, Sephora-Identity, Pain-of-Change, „Holy shit 60 seconds in"-Pattern → alle in <code>closing-script-v1-objections.md</code></li>
+  <li>Setter darf diese NICHT verwenden — Setter delegiert an Closer.</li>
+</ul>
+
+<div class="footer">
+  <h3>Files im Setting-Stack</h3>
+  <ul>
+    <li><code>output/scripts/setting-script-v1.html</code> — diese Master-Datei</li>
+    <li><code>output/scripts/setting-script-v1.md</code> — Markdown-Hauptskript</li>
+    <li><code>output/scripts/setting-script-v1-cheatsheet.md</code> + <code>.html</code> — 1-Seiten-Schnellref</li>
+    <li><code>output/scripts/setting-script-v1-objections.md</code> + <code>.html</code> — Einwand-Cards</li>
+    <li><code>output/scripts/setting-script-v1-handoff.md</code> + <code>.html</code> — Hand-off-Sheet detailliert</li>
+    <li><code>output/scripts/closing-script-v1-objections.md</code> — Closing-Reframes-Vorrat (NUR fuer Closer)</li>
+  </ul>
+
+  <h3>Skill</h3>
+  <p><code>.claude/skills/setting-script-snapsite/SKILL.md</code> — Anwendung, Bewertung, Iteration</p>
+
+  <h3>Stand</h3>
+  <p>2026-04-30 · Status <span style="color: var(--warning);">draft</span> (Pain-Bibliothek + Referenz-Hammer pending Validierung gegen 20 echte Calls)</p>
+
+  <p style="margin-top: 20px; font-style: italic;">Gebaut in 1h-Session zwischen Hori, Dennis und Kevin auf Hormozi-Basis. Alle wortwoertlichen Reframes sind 1:1-Uebersetzungen aus Hormozi $100M Playbooks plus Hormozi Sales Objections Quizlet.</p>
+</div>
+
+</div>
+</body>
+</html>

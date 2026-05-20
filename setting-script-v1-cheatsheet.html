@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cheatsheet — SnapSite Setting</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Marcellus&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  :root {
+    --bg: #060503; --surface: #0e0c08; --surface-2: #161410; --border: #2a2520;
+    --primary: #c49a2e; --light: #eed87a; --warm: #D4B896; --text: #e8e0d4;
+    --text-muted: #9a9080; --success: #4ade80; --warning: #f59e0b; --danger: #ef4444;
+    --radius: 10px;
+  }
+  body { background: var(--bg); color: var(--text); font-family: 'Inter', sans-serif; line-height: 1.55; padding: 24px 16px; max-width: 1200px; margin: 0 auto; font-size: 0.92rem; }
+  h1 { font-family: 'Marcellus', serif; color: var(--light); font-size: 1.6rem; margin-bottom: 4px; }
+  h2 { font-family: 'Marcellus', serif; color: var(--primary); font-size: 0.95rem; text-transform: uppercase; letter-spacing: 1.5px; margin: 0 0 8px 0; }
+  h3 { font-family: 'Inter', sans-serif; color: var(--warm); font-size: 0.85rem; text-transform: uppercase; letter-spacing: 1px; margin: 12px 0 4px 0; font-weight: 600; }
+  p { margin-bottom: 6px; }
+  strong { color: var(--light); font-weight: 600; }
+
+  .header { padding: 16px 0 20px; border-bottom: 1px solid var(--border); margin-bottom: 16px; display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 12px; }
+  .header .meta { font-size: 0.78rem; color: var(--text-muted); font-family: 'JetBrains Mono', monospace; }
+  .badge { display: inline-block; background: var(--primary); color: var(--bg); font-weight: 700; font-size: 0.72rem; padding: 4px 10px; border-radius: 12px; letter-spacing: 1px; margin-right: 4px; }
+
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 800px) { .grid { grid-template-columns: 1fr; } }
+
+  .block {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    margin-bottom: 12px;
+  }
+  .block .num { font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; color: var(--primary); font-weight: 600; letter-spacing: 1.5px; }
+  .block .time { font-family: 'JetBrains Mono', monospace; font-size: 0.7rem; color: var(--text-muted); float: right; }
+
+  .quote {
+    background: var(--surface-2);
+    border-left: 2px solid var(--primary);
+    padding: 10px 14px;
+    margin: 6px 0;
+    font-family: 'Marcellus', serif;
+    color: var(--light);
+    font-size: 0.95rem;
+    line-height: 1.5;
+  }
+  .quote.alt { border-left-color: var(--warm); font-size: 0.88rem; color: var(--warm); }
+  .quote .var { color: var(--primary); font-family: 'JetBrains Mono', monospace; font-size: 0.82rem; padding: 1px 4px; background: rgba(196, 154, 46, 0.1); border-radius: 3px; }
+
+  .small { font-size: 0.82rem; color: var(--text-muted); margin-top: 4px; }
+  .small strong { color: var(--text); }
+
+  ul { margin: 4px 0 4px 18px; }
+  ul li { margin-bottom: 2px; font-size: 0.85rem; }
+
+  .pain-list { font-family: 'JetBrains Mono', monospace; font-size: 0.78rem; color: var(--warm); margin-top: 6px; line-height: 1.7; }
+
+  .star-row { display: grid; grid-template-columns: 30px 1fr; gap: 8px; align-items: start; margin: 6px 0; }
+  .star-row .letter { font-family: 'Marcellus', serif; font-size: 1.1rem; color: var(--primary); font-weight: 700; line-height: 1.6; }
+
+  .walkaway { background: rgba(239, 68, 68, 0.06); border-left: 2px solid var(--danger); border-radius: 0 var(--radius) var(--radius) 0; padding: 8px 12px; margin: 4px 0; font-size: 0.82rem; }
+  .walkaway strong { color: var(--danger); }
+
+  .objection { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px 14px; margin-bottom: 8px; }
+  .objection .label { font-family: 'JetBrains Mono', monospace; color: var(--primary); font-size: 0.72rem; letter-spacing: 1px; font-weight: 600; }
+  .objection h4 { font-family: 'Inter', sans-serif; color: var(--light); font-size: 0.88rem; margin: 2px 0 6px 0; }
+
+  .verboten {
+    background: rgba(239, 68, 68, 0.05);
+    border: 1px solid var(--danger);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    margin-top: 16px;
+  }
+  .verboten h2 { color: var(--danger); }
+  .verboten ul li { color: var(--text); font-size: 0.85rem; }
+
+  .bonus {
+    background: var(--surface-2);
+    border-left: 2px solid var(--warm);
+    border-radius: 0 var(--radius) var(--radius) 0;
+    padding: 12px 16px;
+    margin-top: 16px;
+  }
+  .bonus h2 { color: var(--warm); }
+  .bonus ul li { font-size: 0.85rem; }
+
+  .handoff-box {
+    background: var(--surface-2);
+    border-radius: var(--radius);
+    padding: 12px 16px;
+    margin-top: 12px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.72rem;
+    color: var(--text-muted);
+    line-height: 1.7;
+    white-space: pre-line;
+  }
+
+  @media print {
+    body { background: white; color: black; padding: 12px; max-width: none; font-size: 0.78rem; }
+    h1, h2, h3 { color: black; }
+    .quote { background: #fafafa; color: black; }
+    .block, .objection, .verboten, .bonus, .handoff-box { background: #fafafa; border-color: #ddd; color: black; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div>
+    <h1>Cheatsheet — Setting-Script v1</h1>
+    <p class="meta">5-7 Min Cold-Call · Tonalitaet souveraen-enthusiastisch · Pre-Call-Research Pflicht</p>
+  </div>
+  <div>
+    <span class="badge">COLD-CALL</span>
+    <span class="badge" style="background: var(--surface-2); color: var(--warning); border: 1px solid var(--warning);">DRAFT</span>
+  </div>
+</div>
+
+<div class="grid">
+
+<div class="block">
+  <span class="time">10 SEK</span>
+  <span class="num">01 OPENING</span>
+  <div class="quote">„Hey <span class="var">[VORNAME]</span> — wuerde ich Ihren Tag ruinieren, wenn das jetzt ein Akquise-Anruf waere?"</div>
+  <p class="small">→ Lacht/„nein": Block 2 · → „Ja": „30 Sek, dann entscheiden Sie." · → Auflegen: naechster Lead</p>
+  <p class="small"><strong>Nach Frage: STILL.</strong></p>
+</div>
+
+<div class="block">
+  <span class="time">40 SEK</span>
+  <span class="num">02 PAIN-DROP</span>
+  <div class="quote">„Ehrlich gesagt — ist einer. Wir bauen Webseiten fuer <span class="var">[Branche]</span>, ich sehe bei 9 von 10 drei Sachen: Erstens <span class="var">[PAIN 1]</span>. Zweitens <span class="var">[PAIN 2]</span>. Drittens <span class="var">[PAIN 3]</span>. Kommt Ihnen davon was bekannt vor?"</div>
+  <h3>Gastro</h3>
+  <div class="pain-list">1. PDF-Karte aus 2018<br>2. OpenTable frisst 6-8%<br>3. Insta tot</div>
+  <h3>Wellness</h3>
+  <div class="pain-list">1. Buchung nur per Telefon<br>2. Werktag-Slots leer<br>3. Konkurrenz 2-5km weiter</div>
+</div>
+
+</div>
+
+<div class="block">
+  <span class="time">90 SEK</span>
+  <span class="num">03 MINI-STAR — KEIN R</span>
+  <div class="star-row"><span class="letter">S</span><div class="quote">„Wie viele Reservierungen / Anfragen kommen aktuell pro Woche ueber Ihre Webseite rein?"</div></div>
+  <div class="star-row"><span class="letter">T</span><div class="quote">„Was hat sich gerade veraendert, dass Sie das Thema jetzt ueberhaupt anschauen?"</div></div>
+  <div class="star-row"><span class="letter">A</span><div class="quote">„Wenn das Sinn macht — entscheiden Sie alleine, oder ist da noch jemand mit drin?"</div></div>
+  <p class="small"><strong>A-Antwort:</strong> Alleine → Block 4 · Partner → Termin nur mit beiden · Mitarbeiter → Walk-away 8a</p>
+  <p class="small"><strong>KEINE R-Frage. Kein Preis. Kein Budget.</strong></p>
+</div>
+
+<div class="grid">
+
+<div class="block">
+  <span class="time">20 SEK</span>
+  <span class="num">04 PAIN-MIRROR</span>
+  <div class="quote">„Wenn jetzt nichts passiert, ist es naechstes Jahr genau dasselbe — <span class="var">[PAIN wiederholen]</span>. Fair gesagt?"</div>
+</div>
+
+<div class="block">
+  <span class="time">20 SEK</span>
+  <span class="num">05 REFERENZ-HAMMER</span>
+  <div class="quote">„Eines vorab: Wir suchen aktuell zwei Referenzbetriebe in <span class="var">[Branche]</span> im Raum <span class="var">[Region]</span> und uebernehmen einen grossen Teil der Investition selbst. Heidekrug Nuernberg — groesstes Gasthaus der Stadt — gerade fertig gemacht."</div>
+  <p class="small"><strong>Bei „wieviel uebernehmen Sie?":</strong></p>
+  <div class="quote alt">„Genau das klaert mein Kollege im Termin. Mein Job ist den Termin sauber aufzusetzen."</div>
+</div>
+
+</div>
+
+<div class="grid">
+
+<div class="block">
+  <span class="time">30 SEK</span>
+  <span class="num">06 TERMIN-CLOSE BAMFAM</span>
+  <div class="quote">„Bei mir ist <span class="var">[WOCHENTAG]</span> um <span class="var">[UHRZEIT]</span> frei geworden, oder <span class="var">[WOCHENTAG 2]</span> um <span class="var">[UHRZEIT 2]</span>. Was passt Ihnen besser?"</div>
+  <p class="small"><strong>Termin max. 72h in der Zukunft.</strong></p>
+  <p class="small"><strong>Bei „naechste Woche":</strong></p>
+  <div class="quote alt">„Verstehe — sagen wir <span class="var">[DATUM]</span> um <span class="var">[UHRZEIT]</span>. Gibt es einen Grund, warum Sie diesen Termin nicht halten koennen?"</div>
+</div>
+
+<div class="block">
+  <span class="time">20 SEK</span>
+  <span class="num">07 HAND-OFF</span>
+  <div class="quote">„Top — Kalender-Einladung kommt gleich. Im Termin schaut sich <span class="var">[Hori / Kevin]</span> Ihre Webseite konkret an, zeigt die zwei oder drei groessten Hebel, dann entscheiden Sie ob es passt. Klingt fair?"</div>
+  <div class="quote alt">„Bringen Sie <span class="var">[PRE-WORK]</span> mit, dann legen wir direkt los. Bis <span class="var">[WOCHENTAG]</span>. Schoenen Tag."</div>
+  <p class="small"><strong>Pre-Work Gastro:</strong> Login Webseite + Wochen-Reservierungen geschaetzt</p>
+  <p class="small"><strong>Pre-Work Wellness:</strong> Login Buchungssystem + Auslastung letzte 4 Wo geschaetzt</p>
+</div>
+
+</div>
+
+<h2 style="margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--border); font-family: 'Marcellus', serif; color: var(--light); font-size: 1.2rem; text-transform: none; letter-spacing: 0;">Walk-away-Branchen (Block 8)</h2>
+
+<div class="grid">
+  <div class="walkaway"><strong>8a Authority fehlt:</strong> „Macht keinen Sinn ohne Chef. Wann kommen Sie beide zusammen?" → kein Termin: „Sobald Sie wissen, melden Sie sich. Schoenen Tag."</div>
+  <div class="walkaway"><strong>8b Branche raus:</strong> „Sie sind nicht unsere Liga, wir machen aktuell nur Gastro und Premium-Wellness. Falls sich das aendert, melden Sie sich. Danke."</div>
+  <div class="walkaway"><strong>8c Vertrag mit Agentur 12+ Mo:</strong> „Wenn er in <span style="color: var(--primary);">[X]</span> Monaten auslaeuft, melde ich mich rechtzeitig. Okay?"</div>
+  <div class="walkaway"><strong>8d Hartes Nein in Block 1:</strong> „Wann waere ein besserer Zeitpunkt fuer einen Rueckruf? Drei Minuten, dann wissen wir beide ob Sinn macht."</div>
+</div>
+
+<h2 style="margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--border); font-family: 'Marcellus', serif; color: var(--light); font-size: 1.2rem; text-transform: none; letter-spacing: 0;">5 Setting-Einwaende (+ 2 Sonderfaelle)</h2>
+
+<div class="grid">
+
+<div class="objection">
+  <span class="label">E1 · SELF</span>
+  <h4>„Schicken Sie was zu"</h4>
+  <div class="quote">„Mache ich bewusst nicht. Mail schaut sich keiner an. 15 Min Termin — Donnerstag 14 Uhr oder Freitag 10 Uhr?"</div>
+  <p class="small">Bei Insistieren → Heidekrug googeln, Schoenen Tag, walken.</p>
+</div>
+
+<div class="objection">
+  <span class="label">E2 · CIRCUMSTANCE</span>
+  <h4>„Was kostet das?"</h4>
+  <div class="quote">„Haengt davon ab was Sie brauchen. Mein Kollege sagt Ihnen den Preis im Termin. Donnerstag 14 Uhr?"</div>
+  <p class="small"><strong>NIE Range nennen.</strong> Bei „nenn was oder ich lege auf": Schmerzgrenze fragen → unter 1.500€ disqualifizieren.</p>
+</div>
+
+<div class="objection">
+  <span class="label">E3 · SELF</span>
+  <h4>„Wir machen das selbst"</h4>
+  <div class="quote">„Top, weiter als 80%. Wie viele Reservierungen / Anfragen kommen pro Woche ueber die aktuelle Webseite rein?"</div>
+  <p class="small">„weiss nicht / wenig" → Termin · „laeuft gut" → Walk-away.</p>
+</div>
+
+<div class="objection">
+  <span class="label">E4 · CIRCUMSTANCE</span>
+  <h4>„Keine Zeit"</h4>
+  <div class="quote">„30 Sek: Wenn ich Ihnen sage dass Sie aktuell rund <span class="var">[BRANCHEN-€-ANKER]</span> pro Monat verlieren — die 30 Sek wert?"</div>
+  <p class="small"><strong>Anker:</strong> Gastro „800€ ueber OpenTable" / Wellness „1000€ leere Werktag-Slots"</p>
+</div>
+
+<div class="objection">
+  <span class="label">E5 · CIRCUMSTANCE</span>
+  <h4>„Saison rum / wann anders"</h4>
+  <div class="quote">„‚Ich gehe ins Krankenhaus wenn ich gesund bin' — funktioniert nicht. Sie schauen sich Webseite jetzt an weil Saison kommt und Konkurrenz schon umbaut. Donnerstag 14 Uhr?"</div>
+</div>
+
+<div class="objection">
+  <span class="label">E6 · OTHER</span>
+  <h4>„Mit Partner sprechen"</h4>
+  <div class="quote">„Genau dann macht es Sinn wenn Ihr Partner mit dabei ist. Wann kommen Sie beide zusammen — Donnerstag 14 Uhr oder Freitag 10 Uhr?"</div>
+  <p class="small">Bei „weiss nicht": „Sobald Sie zusammen einen Termin haben, schreiben Sie mir." → Walk-away.</p>
+</div>
+
+<div class="objection" style="grid-column: 1 / -1;">
+  <span class="label">E7 · SELF (Termin-Aufschub)</span>
+  <h4>„Muss nochmal nachdenken (ueber den Termin)"</h4>
+  <div class="quote">„Was wuerden Sie konkret klaeren? Genau das klaert der Termin in 15 Minuten. Wenn nach dem Termin ‚nichts fuer mich' — alles gut. Donnerstag 14 Uhr?"</div>
+  <p class="small">Bei Nein: „Innerhalb zwei Wochen melden Sie sich. Schoenen Tag." → Walk-away.</p>
+</div>
+
+</div>
+
+<div class="verboten">
+  <h2>Verboten</h2>
+  <ul>
+    <li>Preis nennen / Range geben</li>
+    <li>Demo zeigen</li>
+    <li>Loesung pitchen / SnapSite-Workflow erklaeren</li>
+    <li>Closer-Reframes nutzen (Worker-vs-Entrepreneur, Phil-Knight, Pain-of-Change → alles in <code style="background: var(--surface-2); padding: 1px 6px; border-radius: 3px; color: var(--warm);">closing-script-v1-objections.md</code>)</li>
+    <li>Smalltalk vor Block 2</li>
+    <li>„Wir freuen uns" / „Wir sind die Besten" / „moderne Agentur"</li>
+    <li>Ueberziehen ueber 7 Min</li>
+  </ul>
+</div>
+
+<div class="bonus">
+  <h2>Hormozi-Bonus-Regeln</h2>
+  <ul>
+    <li><strong>Repeat-back</strong> bei Unsicherheit</li>
+    <li><strong>Silence</strong> nach jeder Frage 3 Sek — wer fuellt, verliert</li>
+    <li><strong>Stop talking after Yes</strong> — Lead sagt „Donnerstag 14 Uhr" → sofort Block 7, kein „freue mich"</li>
+    <li><strong>Volume negates luck</strong> — Skript wirkt nach 50+ Calls, nicht nach 5 aufgeben</li>
+    <li><strong>Diffuse before ask</strong> — Einwaende vor Block 6 abfangen</li>
+    <li><strong>Drei Versuche, dann Walk-away</strong> — Setter-Energie ist Kapital</li>
+  </ul>
+</div>
+
+<h2 style="margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--border); font-family: 'Marcellus', serif; color: var(--light); font-size: 1.2rem; text-transform: none; letter-spacing: 0;">Nach dem Call — Hand-off-Sheet (60 Sek)</h2>
+
+<div class="handoff-box">Firma:
+Inhaber:
+Branche:               Gastro / Wellness
+Pain genickt:          1 / 2 / 3
+S - Web-Anfragen/Wo:
+T - Trigger-Event:
+A - alleinig / Partner:
+Termin:                [Datum] [Uhrzeit]
+Closer-Tag:            Easy / Medium / Schwer
+Objections im Call:
+Pre-Work:
+Block 5 genutzt:       ja / nein
+
+→ 24h vor Termin: WhatsApp-Pre-Frame schicken</div>
+
+</body>
+</html>
